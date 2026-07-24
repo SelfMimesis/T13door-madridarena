@@ -46,7 +46,7 @@
       <section class="status-rail" aria-label="Connection status">
         <div>
           <span>ROOM</span>
-          <strong id="room-label">T10-GATE-02</strong>
+          <strong id="room-label">T13-GATE-03</strong>
         </div>
         <div>
           <span>DISPLAY</span>
@@ -63,36 +63,36 @@
       </section>
 
       <section class="control-deck">
-        <article class="module terminal-module">
+        <article class="module info-panel-module">
           <header class="module-header">
             <span class="module-index">01</span>
             <div>
-              <p>SHELL VISIBILITY</p>
-              <h2>TERMINAL CONTROL</h2>
+              <p>VISITOR INFORMATION</p>
+              <h2>WELCOME PANEL</h2>
             </div>
-            <span id="terminal-readout" class="module-readout">CLOSED</span>
+            <span id="info-panel-readout" class="module-readout">VISIBLE</span>
           </header>
 
-          <div class="terminal-actions">
-            <button id="terminal-open" class="command-button command-button--open" type="button">
+          <div class="info-panel-actions">
+            <button id="info-panel-open" class="command-button command-button--open" type="button">
               <span class="button-corners" aria-hidden="true"></span>
               <svg viewBox="0 0 64 64" aria-hidden="true">
                 <path d="M10 14h44v36H10zM18 25l8 7-8 7M31 40h15" />
               </svg>
               <span>
-                <small>REVEAL INTERFACE</small>
-                <strong>OPEN TERMINAL</strong>
+                <small>SHOW VISITOR INFO</small>
+                <strong>SHOW PANEL</strong>
               </span>
             </button>
 
-            <button id="terminal-close" class="command-button command-button--close" type="button">
+            <button id="info-panel-close" class="command-button command-button--close" type="button">
               <span class="button-corners" aria-hidden="true"></span>
               <svg viewBox="0 0 64 64" aria-hidden="true">
                 <path d="M10 14h44v36H10zM23 23l18 18M41 23L23 41" />
               </svg>
               <span>
-                <small>CONCEAL INTERFACE</small>
-                <strong>CLOSE TERMINAL</strong>
+                <small>REST VISITOR INFO</small>
+                <strong>REST PANEL</strong>
               </span>
             </button>
           </div>
@@ -179,11 +179,11 @@
 
       <section class="signal-log" aria-label="Outgoing command log">
         <div class="signal-heading">
-          <span>LIVE COMMAND BUS</span>
-          <span id="transport-label">BROADCAST CHANNEL</span>
+          <span>LIVE ACTIVITY</span>
+          <span id="transport-label">CONTROL CHANNEL</span>
         </div>
         <div id="signal-lines" class="signal-lines">
-          <p><time>--:--:--</time><span>Controller initialized. Awaiting tactile command.</span></p>
+          <p><time>--:--:--</time><span>Controller ready. Awaiting visitor interaction.</span></p>
         </div>
       </section>
     </main>
@@ -214,7 +214,7 @@
 
         <label>
           <span>MESSAGE ROOM</span>
-          <input id="websocket-room" type="text" autocomplete="off" value="t10-gate-02" />
+          <input id="websocket-room" type="text" autocomplete="off" value="t13-gate-03" />
         </label>
 
         <div class="connection-help">

@@ -12,10 +12,10 @@ const roomLabel = document.querySelector("#room-label");
 const displayStatus = document.querySelector("#display-status");
 const lastSignal = document.querySelector("#last-signal");
 const versionCount = document.querySelector("#version-count");
-const terminalModule = document.querySelector(".terminal-module");
-const terminalReadout = document.querySelector("#terminal-readout");
-const terminalOpenButton = document.querySelector("#terminal-open");
-const terminalCloseButton = document.querySelector("#terminal-close");
+const infoPanelModule = document.querySelector(".info-panel-module");
+const infoPanelReadout = document.querySelector("#info-panel-readout");
+const infoPanelOpenButton = document.querySelector("#info-panel-open");
+const infoPanelCloseButton = document.querySelector("#info-panel-close");
 const brightnessSlider = document.querySelector("#brightness-slider");
 const brightnessReadout = document.querySelector("#brightness-readout");
 const opacityValue = document.querySelector("#opacity-value");
@@ -36,10 +36,10 @@ let remoteStateReceived = false;
 
 const VERSION_FALLBACK = 7;
 const COMMITS_ENDPOINT =
-  "https://api.github.com/repos/SelfMimesis/T10gurathim-hero/commits?sha=main&per_page=1";
+  "https://api.github.com/repos/SelfMimesis/T13door-madridarena/commits?sha=main&per_page=1";
 
 const state = {
-  terminalOpen: false,
+  panelOpen: true,
   brightness: 100,
   extreme: false,
   accessVisible: false,
@@ -121,10 +121,10 @@ function fireControl(element, color = "114 223 255") {
   controllerFlash.classList.add("is-active");
 }
 
-function renderTerminal() {
-  terminalModule.dataset.open = String(state.terminalOpen);
-  terminalReadout.textContent = state.terminalOpen ? "OPEN" : "CLOSED";
-  terminalReadout.style.color = state.terminalOpen ? "var(--cyan)" : "";
+function renderInfoPanel() {
+  infoPanelModule.dataset.open = String(state.panelOpen);
+  infoPanelReadout.textContent = state.panelOpen ? "VISIBLE" : "RESTING";
+  infoPanelReadout.style.color = state.panelOpen ? "var(--cyan)" : "";
 }
 
 function renderBrightness() {
@@ -147,7 +147,7 @@ function renderExtreme() {
 }
 
 function renderState() {
-  renderTerminal();
+  renderInfoPanel();
   renderBrightness();
   renderExtreme();
   displayStatus.textContent = remoteStateReceived ? "STATE SYNCHRONIZED" : "COMMANDS READY";
@@ -161,16 +161,16 @@ function sendCommand(message, value, button, logText, options = {}) {
   liveRegion.textContent = logText;
 }
 
-terminalOpenButton.addEventListener("click", () => {
-  state.terminalOpen = true;
-  renderTerminal();
-  sendCommand("terminal.open", { open: true }, terminalOpenButton, "TERMINAL OPEN");
+infoPanelOpenButton.addEventListener("click", () => {
+  state.panelOpen = true;
+  renderInfoPanel();
+  sendCommand("panel.open", { open: true }, infoPanelOpenButton, "WELCOME PANEL VISIBLE");
 });
 
-terminalCloseButton.addEventListener("click", () => {
-  state.terminalOpen = false;
-  renderTerminal();
-  sendCommand("terminal.close", { open: false }, terminalCloseButton, "TERMINAL CLOSED", {
+infoPanelCloseButton.addEventListener("click", () => {
+  state.panelOpen = false;
+  renderInfoPanel();
+  sendCommand("panel.close", { open: false }, infoPanelCloseButton, "WELCOME PANEL RESTING", {
     color: "145 126 222",
   });
 });
@@ -258,7 +258,7 @@ bridge.addEventListener("message", (event) => {
   const envelope = event.detail;
   if (envelope.message !== "state.update") return;
   const incoming = envelope.value ?? {};
-  if (typeof incoming.terminalOpen === "boolean") state.terminalOpen = incoming.terminalOpen;
+  if (typeof incoming.panelOpen === "boolean") state.panelOpen = incoming.panelOpen;
   if (Number.isFinite(Number(incoming.brightness))) state.brightness = Number(incoming.brightness);
   if (typeof incoming.extreme === "boolean") state.extreme = incoming.extreme;
   if (typeof incoming.accessVisible === "boolean") state.accessVisible = incoming.accessVisible;

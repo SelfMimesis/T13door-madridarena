@@ -5,8 +5,8 @@ El frontend implementa un bus de mensajes inspirado en el modelo Send/Receive de
 ## Conexión
 
 ```text
-wss://mi-backend.onrender.com/ws?room=t10-gate-02&role=controller&client=controller-a1b2c3d4
-wss://mi-backend.onrender.com/ws?room=t10-gate-02&role=display&client=display-e5f6g7h8
+wss://mi-backend.onrender.com/ws?room=t13-gate-03&role=controller&client=controller-a1b2c3d4
+wss://mi-backend.onrender.com/ws?room=t13-gate-03&role=display&client=display-e5f6g7h8
 ```
 
 En producción se debe usar `wss://`. El backend de Render debe escuchar HTTP y WebSocket en el mismo puerto público, enlazado a `0.0.0.0` y al valor de `PORT`.
@@ -18,7 +18,7 @@ En producción se debe usar `wss://`. El backend de Render debe escuchar HTTP y 
   "type": "trh:message",
   "id": "1e048c58-f3ce-4729-b575-31c3c55d6121",
   "protocol": "trh-connect-v1",
-  "room": "t10-gate-02",
+  "room": "t13-gate-03",
   "sender": "controller-a1b2c3d4",
   "role": "controller",
   "target": "display",
@@ -42,9 +42,9 @@ El backend debe:
 
 | `message` | `value` | Resultado |
 | --- | --- | --- |
-| `terminal.open` | `{ "open": true }` | Abre la terminal |
-| `terminal.close` | `{ "open": false }` | Cierra la terminal |
-| `terminal.set` | boolean u objeto | Establece visibilidad |
+| `panel.open` | `{ "open": true }` | Muestra el panel informativo |
+| `panel.close` | `{ "open": false }` | Deja el panel informativo en reposo |
+| `panel.set` | boolean u objeto | Establece la visibilidad |
 | `display.brightness` | `{ "level": 0..100 }` | Ajusta el brillo |
 | `door.access` | `{ "visible": true, "title": "...", "duration": 4600 }` | Muestra el popup |
 | `door.access.hide` | `null` | Oculta el popup |
@@ -59,7 +59,7 @@ El backend debe:
   "message": "state.update",
   "target": "controller",
   "value": {
-    "terminalOpen": true,
+    "panelOpen": true,
     "brightness": 65,
     "extreme": false,
     "accessVisible": false,
@@ -74,10 +74,10 @@ El backend debe:
 `remote-bridge.js` también acepta objetos simplificados:
 
 ```json
-{ "message": "terminal.open", "value": true }
+{ "message": "panel.open", "value": true }
 ```
 
-También acepta `{ "command": "terminal.open" }` y servidores que envuelvan el mensaje como `{ "data": { "message": "...", "value": ... } }`.
+También acepta `{ "command": "panel.open" }` y servidores que envuelvan el mensaje como `{ "data": { "message": "...", "value": ... } }`.
 
 ## Reconexión
 

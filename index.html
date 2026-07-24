@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#071018" />
-    <title>TRH · Station Gate Hack 02</title>
+    <meta name="theme-color" content="#dff5fa" />
+    <title>TRH · Madrid Arena Station Gate 03</title>
     <link rel="icon" href="./assets/transrollinhyfa-controller-mark.svg?v=3" type="image/svg+xml" />
     <link rel="preload" href="./assets/automatron-numbersdec.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main id="stage" class="stage" aria-label="Consola de acceso TRH">
+    <main id="stage" class="stage" aria-label="Punto de información TRH Madrid Arena">
       <video
         id="background-video"
         class="background-video"
@@ -25,66 +25,67 @@
       <div class="screen-treatment" aria-hidden="true"></div>
       <div id="brightness-overlay" class="brightness-overlay" aria-hidden="true"></div>
       <div class="extreme-atmosphere" aria-hidden="true"></div>
-      <div id="typing-signal-bars" class="typing-signal-bars" aria-hidden="true">
-        <span class="typing-signal-bar typing-signal-bar--upper"></span>
-        <span class="typing-signal-bar typing-signal-bar--lower"></span>
-      </div>
 
-      <section id="terminal" class="terminal is-closed" aria-label="Terminal de intrusión" aria-live="polite">
-        <div id="glyph-rain" class="glyph-rain" aria-hidden="true"></div>
-        <div class="terminal-scan" aria-hidden="true"></div>
+      <section id="information-panel" class="info-panel is-awake" aria-label="Información para visitantes" aria-live="polite">
+        <div class="info-panel-glow" aria-hidden="true"></div>
 
-        <header class="terminal-header">
-          <span class="terminal-title">TRH // GATE SHELL</span>
-          <span id="terminal-state" class="terminal-state">STANDBY</span>
-          <span id="terminal-clock" class="terminal-clock">00:00:00:000</span>
+        <header class="info-panel-header">
+          <span class="info-mark" aria-hidden="true"></span>
+          <span class="info-panel-title">
+            <small>TRH · MADRID ARENA</small>
+            <strong>STATION GUIDE</strong>
+          </span>
+          <span id="panel-state" class="info-panel-state">
+            <i aria-hidden="true"></i>
+            <span>READY TO HELP</span>
+          </span>
+          <time id="panel-clock" class="info-panel-clock" datetime="">00:00:00</time>
         </header>
 
-        <div class="terminal-body">
-          <div class="log-column">
-            <div id="terminal-log" class="terminal-log"></div>
-            <div class="command-line">
-              <span class="prompt">root@trh-02:~$</span>
-              <span id="typed-command" class="typed-command"></span><span class="cursor" aria-hidden="true"></span>
+        <div class="info-panel-body">
+          <div class="welcome-column">
+            <span class="welcome-kicker">BIENVENIDO · WELCOME</span>
+            <strong id="welcome-message">Elige una ruta para comenzar</strong>
+            <div id="message-feed" class="message-feed">
+              <p>Selecciona cualquier control iluminado · Choose any illuminated control</p>
             </div>
           </div>
 
-          <div class="download-column" aria-label="Procesos de transferencia">
-            <div class="download-heading">
-              <span>DATA TRANSFER</span>
-              <span id="packet-rate">0.00 TB/S</span>
+          <div class="journey-column" aria-label="Preparación del recorrido">
+            <div class="journey-heading">
+              <span>YOUR JOURNEY</span>
+              <span id="journey-status">ON TIME</span>
             </div>
 
-            <div class="download" data-task="cipher">
-              <div class="download-meta">
-                <span>CIPHER_MAP.BIN</span>
-                <span class="download-value">00%</span>
+            <div class="journey-step" data-task="route">
+              <div class="journey-meta">
+                <span>RUTA · ROUTE</span>
+                <span class="journey-value">00%</span>
               </div>
               <div class="progress-track"><span class="progress-fill"></span></div>
             </div>
 
-            <div class="download" data-task="handshake">
-              <div class="download-meta">
-                <span>GATE_HANDSHAKE.SYS</span>
-                <span class="download-value">00%</span>
+            <div class="journey-step" data-task="information">
+              <div class="journey-meta">
+                <span>INFO EN DIRECTO · LIVE INFO</span>
+                <span class="journey-value">00%</span>
               </div>
               <div class="progress-track"><span class="progress-fill"></span></div>
             </div>
 
-            <div class="download" data-task="payload">
-              <div class="download-meta">
-                <span>VECTOR_PAYLOAD.DAT</span>
-                <span class="download-value">00%</span>
+            <div class="journey-step" data-task="access">
+              <div class="journey-meta">
+                <span>ACCESO · ACCESS</span>
+                <span class="journey-value">00%</span>
               </div>
               <div class="progress-track"><span class="progress-fill"></span></div>
             </div>
           </div>
 
-          <aside class="telemetry" aria-label="Telemetría">
-            <div><span>NODE</span><strong id="telemetry-node">TRH-02</strong></div>
-            <div><span>LATENCY</span><strong id="telemetry-latency">03.4 MS</strong></div>
-            <div><span>ENTROPY</span><strong id="telemetry-entropy">87.21%</strong></div>
-            <div><span>STATUS</span><strong id="telemetry-status">MASKED</strong></div>
+          <aside class="service-column" aria-label="Estado del servicio">
+            <div><span>PUERTA · GATE</span><strong>T13</strong></div>
+            <div><span>ESTADO · STATUS</span><strong>OPEN</strong></div>
+            <div><span>AYUDA · HELP</span><strong>AVAILABLE</strong></div>
           </aside>
         </div>
       </section>
@@ -99,7 +100,7 @@
           <span class="gate-scan"></span>
         </div>
         <div class="access-copy">
-          <span class="access-kicker">CLEARANCE // TRH-02</span>
+          <span class="access-kicker">CLEARANCE // TRH-T13</span>
           <strong>ACCESS TO THE DOOR</strong>
           <span class="access-subtitle">GATE AUTHORIZATION ACCEPTED</span>
         </div>
@@ -126,7 +127,7 @@
           aria-hidden="true"
         />
         <div class="loading-track"><span></span></div>
-        <span id="loading-label">INITIALIZING GATE INTERFACE</span>
+        <span id="loading-label">PREPARANDO LA EXPERIENCIA · PREPARING EXPERIENCE</span>
       </div>
     </main>
 

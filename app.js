@@ -4,23 +4,19 @@ import { resolveRemoteConfig, resolveVideoUrl, TRH_CONFIG } from "./remote-confi
 const stage = document.querySelector("#stage");
 const video = document.querySelector("#background-video");
 const svgMount = document.querySelector("#svg-mount");
-const terminal = document.querySelector("#terminal");
-const terminalLog = document.querySelector("#terminal-log");
-const typedCommand = document.querySelector("#typed-command");
-const terminalState = document.querySelector("#terminal-state");
-const terminalClock = document.querySelector("#terminal-clock");
+const informationPanel = document.querySelector("#information-panel");
+const panelState = document.querySelector("#panel-state span");
+const panelClock = document.querySelector("#panel-clock");
+const welcomeMessage = document.querySelector("#welcome-message");
+const messageFeed = document.querySelector("#message-feed");
+const journeyStatus = document.querySelector("#journey-status");
 const effectsLayer = document.querySelector("#effects-layer");
 const fullscreenZone = document.querySelector("#fullscreen-zone");
 const fullscreenRecovery = document.querySelector("#fullscreen-recovery");
 const loadingCover = document.querySelector("#loading-cover");
 const loadingLabel = document.querySelector("#loading-label");
-const glyphRain = document.querySelector("#glyph-rain");
 const brightnessOverlay = document.querySelector("#brightness-overlay");
 const doorAccessPopup = document.querySelector("#door-access-popup");
-const telemetryLatency = document.querySelector("#telemetry-latency");
-const telemetryEntropy = document.querySelector("#telemetry-entropy");
-const packetRate = document.querySelector("#packet-rate");
-const typingSignalBars = document.querySelector("#typing-signal-bars");
 
 video.src = resolveVideoUrl();
 video.addEventListener(
@@ -33,55 +29,65 @@ video.addEventListener(
 );
 
 const CONTROL_NAMES = [
-  "VECTOR-NORTH",
-  "VECTOR-EAST",
-  "VECTOR-SOUTH",
-  "VECTOR-WEST",
-  "ENTER",
-  "CANCEL",
-  "CHANNEL-A",
-  "CHANNEL-B",
-  "LINK-NORTH",
-  "LINK-EAST",
-  "LINK-SOUTH",
-  "LINK-WEST",
-  "FLOW-NORTH",
-  "FLOW-EAST",
-  "FLOW-SOUTH",
-  "FLOW-WEST",
-  "NODE-NORTH",
-  "NODE-EAST",
-  "NODE-SOUTH",
-  "NODE-WEST",
-  "AUX-NORTH",
-  "AUX-SOUTH",
-  "AUX-WEST",
+  "NORTE",
+  "ESTE",
+  "SUR",
+  "OESTE",
+  "CONFIRMAR",
+  "VOLVER",
+  "RUTA A",
+  "RUTA B",
+  "PUNTO NORTE",
+  "PUNTO ESTE",
+  "PUNTO SUR",
+  "PUNTO OESTE",
+  "SERVICIO NORTE",
+  "SERVICIO ESTE",
+  "SERVICIO SUR",
+  "SERVICIO OESTE",
+  "ACCESO NORTE",
+  "ACCESO ESTE",
+  "ACCESO SUR",
+  "ACCESO OESTE",
+  "AYUDA NORTE",
+  "AYUDA SUR",
+  "AYUDA OESTE",
 ];
 
-const PANEL_NAMES = ["ALIGN", "INVERT", "SPLICE", "DEPLOY"];
-const HUES = [197, 207, 228, 249, 188, 216];
-const MATRIX_GLYPHS = "AEMNRSUVWXZ2568";
-const MATRIX_PALETTE = ["#6fdcff", "#b3e7ff", "#75bde8", "#9c9ce9", "#b3bcc3", "#76e5db"];
+const PANEL_NAMES = ["EXPLORE", "CONNECT", "DISCOVER", "CONTINUE"];
+const HUES = [188, 194, 202, 214, 176, 224];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const downloads = {
-  cipher: 0,
-  handshake: 0,
-  payload: 0,
+const journey = {
+  route: 18,
+  information: 54,
+  access: 76,
 };
 
+const FRIENDLY_HEADLINES = [
+  "Estamos preparando tu recorrido",
+  "Tu próxima indicación está lista",
+  "Todo preparado para continuar",
+  "Información actualizada para ti",
+  "Gracias, estamos contigo",
+];
+
+const FRIENDLY_DETAILS = [
+  "Sigue los controles iluminados · Follow the illuminated controls",
+  "La información de la estación está al día · Station information is up to date",
+  "Avanza con calma; tu ruta está disponible · Your route is ready",
+  "Puedes pedir ayuda en cualquier momento · Help is always available",
+  "Selección confirmada · Selection confirmed",
+];
+
 let interactionCount = 0;
-let terminalAwake = false;
-let commandAnimation = 0;
+let panelOpen = true;
 let pulseTimer = 0;
 let impactTimer = 0;
 let pulseFrame = 0;
 let accessFrame = 0;
 let audioContext;
 let auraGroup;
-let glyphRainResizeFrame = 0;
-let glyphRainBurstTimer = 0;
-let typingBarsTimer = 0;
 let extremeMode = false;
 let currentBrightness = 100;
 let accessVisible = false;
@@ -90,40 +96,23 @@ let accessHideTimer = 0;
 let statePublishTimer = 0;
 let remoteBridge;
 
-const nowCode = () => {
-  const now = new Date();
-  return [
-    now.getHours(),
-    now.getMinutes(),
-    now.getSeconds(),
-    now.getMilliseconds(),
-  ]
-    .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0"))
-    .join(":");
-};
+const clock = () =>
+  new Date().toLocaleTimeString("es-ES", {
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 
-const hex = (length = 8) =>
-  Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16))
-    .join("")
-    .toUpperCase();
-
-const choose = (items) => items[Math.floor(Math.random() * items.length)];
-
-function addLog(message, type = "") {
-  const line = document.createElement("div");
-  line.className = `log-line ${type}`.trim();
-  line.dataset.time = nowCode().slice(0, 8);
+function setFriendlyMessage(message) {
+  const line = document.createElement("p");
   line.textContent = message;
-  terminalLog.append(line);
-
-  while (terminalLog.children.length > 7) {
-    terminalLog.firstElementChild?.remove();
-  }
+  messageFeed.replaceChildren(line);
 }
 
 function getDisplayState() {
   return {
-    terminalOpen: terminalAwake,
+    panelOpen,
     brightness: currentBrightness,
     extreme: extremeMode,
     accessVisible,
@@ -145,25 +134,23 @@ function publishState(immediate = false) {
   }
 }
 
-function setTerminalOpen(open, options = {}) {
+function setInformationPanelOpen(open, options = {}) {
   const { announce = true, publish = true } = options;
   const nextState = Boolean(open);
-  const changed = terminalAwake !== nextState;
-  terminalAwake = nextState;
+  const changed = panelOpen !== nextState;
+  panelOpen = nextState;
 
-  if (terminalAwake) {
-    terminal.classList.remove("is-closed");
-    terminal.classList.add("is-awake");
-    terminalState.textContent = "LINK ACTIVE";
-    if (announce && changed) {
-      addLog("secure shell mounted on /dev/gate02", "success");
-      addLog("visual cipher stream intercepted", "warning");
-    }
-  } else {
-    terminal.classList.remove("is-awake", "is-pulsing");
-    terminal.classList.add("is-closed");
-    terminalState.textContent = "STANDBY";
-    typedCommand.textContent = "";
+  informationPanel.classList.toggle("is-awake", panelOpen);
+  informationPanel.classList.toggle("is-closed", !panelOpen);
+  panelState.textContent = panelOpen ? "READY TO HELP" : "PANEL RESTING";
+
+  if (announce && changed) {
+    welcomeMessage.textContent = panelOpen ? "¿A dónde quieres ir?" : "Información en pausa";
+    setFriendlyMessage(
+      panelOpen
+        ? "Elige una opción para recibir indicaciones · Choose an option for guidance"
+        : "El panel puede reactivarse desde el control remoto · The panel can be shown again",
+    );
   }
 
   if (changed && publish) publishState();
@@ -185,12 +172,14 @@ function setExtremeMode(enabled, options = {}) {
   const changed = extremeMode !== nextState;
   extremeMode = nextState;
   stage.classList.toggle("extreme-mode", extremeMode);
-  video.playbackRate = extremeMode ? 1.46 : 1;
+  video.playbackRate = extremeMode ? 1.22 : 1;
 
   if (announce && changed) {
-    addLog(
-      extremeMode ? "[CORE] extreme render protocol engaged" : "[CORE] render protocol normalized",
-      extremeMode ? "warning" : "success",
+    welcomeMessage.textContent = extremeMode ? "Modo visual dinámico activado" : "Visualización tranquila restaurada";
+    setFriendlyMessage(
+      extremeMode
+        ? "Más color y movimiento · More colour and motion"
+        : "Movimiento y color en modo estándar · Standard visual mode",
     );
   }
 
@@ -228,113 +217,43 @@ function showAccessPopup(value = {}, options = {}) {
   });
   doorAccessPopup.setAttribute("aria-hidden", "false");
   accessVisible = true;
-  pulseInterface(extremeMode ? 281 : 194);
+  pulseInterface(188);
   accessTimer = window.setTimeout(() => hideAccessPopup(), duration);
   if (publish) publishState();
 }
 
-function typeCommand(command) {
-  window.cancelAnimationFrame(commandAnimation);
-  window.clearTimeout(typingBarsTimer);
-  typedCommand.textContent = "";
-  typingSignalBars.classList.toggle("is-typing", !reducedMotion);
-
-  if (reducedMotion) {
-    typedCommand.textContent = command;
-    return;
-  }
-
-  let index = 0;
-  let lastType = 0;
-  const tick = (time) => {
-    if (time - lastType > (extremeMode ? 0 : 18)) {
-      const burstSize = extremeMode ? 4 + Math.floor(Math.random() * 4) : 1;
-      index = Math.min(command.length, index + burstSize);
-      typedCommand.textContent = command.slice(0, index);
-      lastType = time;
-    }
-    if (index < command.length) {
-      commandAnimation = window.requestAnimationFrame(tick);
-    } else {
-      typingBarsTimer = window.setTimeout(
-        () => typingSignalBars.classList.remove("is-typing"),
-        extremeMode ? 420 : 220,
-      );
-    }
-  };
-  commandAnimation = window.requestAnimationFrame(tick);
+function updateJourneyElement(name) {
+  const step = document.querySelector(`.journey-step[data-task="${name}"]`);
+  if (!step) return;
+  step.classList.toggle("is-complete", journey[name] >= 100);
+  step.querySelector(".progress-fill").style.width = `${journey[name]}%`;
+  step.querySelector(".journey-value").textContent = `${String(Math.floor(journey[name])).padStart(2, "0")}%`;
+  journeyStatus.textContent = Object.values(journey).every((value) => value >= 100) ? "READY" : "ON TIME";
 }
 
-function wakeTerminal() {
-  setTerminalOpen(true);
-}
-
-function createTerminalSequence(label, index) {
-  const node = `TRH-${String((index % 12) + 1).padStart(2, "0")}`;
-  const command = choose([
-    `gatectl vector --node ${node} --input ${label.toLowerCase()}`,
-    `./inject.sh --channel ${index + 1} --token 0x${hex(6)}`,
-    `ssh -q root@${node.toLowerCase()} "sync --pulse ${label.toLowerCase()}"`,
-    `curl -s trh://${node.toLowerCase()}/cipher/${hex(4)} | decrypt -x`,
-  ]);
-
-  typeCommand(command);
-  addLog(`$ ${command}`, "command");
-  addLog(
-    choose([
-      `[SCAN] route ${hex(4)}:${hex(4)} accepted`,
-      `[AUTH] quantum signature ${hex(12)} verified`,
-      `[DATA] ${Math.floor(240 + Math.random() * 760)} blocks mapped`,
-      `[GATE] tactile vector ${label} injected`,
-    ]),
-    choose(["success", "warning", ""]),
-  );
-
-  if (interactionCount % 3 === 0) {
-    window.setTimeout(() => {
-      addLog(`[HASH] ${hex(8)}-${hex(8)}-${hex(8)}`, "success");
-    }, 170);
-  }
-}
-
-function updateDownloadElement(name) {
-  const task = document.querySelector(`.download[data-task="${name}"]`);
-  if (!task) return;
-  task.classList.toggle("is-running", downloads[name] > 0 && downloads[name] < 100);
-  task.classList.toggle("is-complete", downloads[name] >= 100);
-  task.querySelector(".progress-fill").style.width = `${downloads[name]}%`;
-  task.querySelector(".download-value").textContent = `${String(Math.floor(downloads[name])).padStart(2, "0")}%`;
-}
-
-function advanceDownloads(forceTask) {
-  const taskNames = Object.keys(downloads);
+function advanceJourney(forceTask) {
+  const taskNames = Object.keys(journey);
   const selected = forceTask ?? taskNames[interactionCount % taskNames.length];
 
-  if (downloads[selected] >= 100) {
-    downloads[selected] = 0;
-    addLog(`[QUEUE] ${selected.toUpperCase()} buffer recycled`, "warning");
-  }
+  if (journey[selected] >= 100) journey[selected] = 16;
+  journey[selected] = Math.min(100, journey[selected] + 8 + Math.random() * 17);
+  updateJourneyElement(selected);
+}
 
-  downloads[selected] = Math.min(100, downloads[selected] + 9 + Math.random() * 19);
-  updateDownloadElement(selected);
+function createFriendlySequence(label, index) {
+  welcomeMessage.textContent = FRIENDLY_HEADLINES[index % FRIENDLY_HEADLINES.length];
+  setFriendlyMessage(`${label} · ${FRIENDLY_DETAILS[index % FRIENDLY_DETAILS.length]}`);
 }
 
 function createRipple(clientX, clientY, hue) {
   const rect = stage.getBoundingClientRect();
   const ripple = document.createElement("span");
-  ripple.className = "cyber-ripple";
+  ripple.className = "soft-ripple";
   ripple.style.left = `${clientX - rect.left}px`;
   ripple.style.top = `${clientY - rect.top}px`;
   ripple.style.setProperty("--ripple-hue", hue);
   effectsLayer.append(ripple);
   ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
-
-  const slice = document.createElement("span");
-  slice.className = "glitch-slice";
-  slice.style.top = `${Math.max(0, Math.min(rect.height, clientY - rect.top))}px`;
-  slice.style.setProperty("--slice-hue", hue);
-  effectsLayer.append(slice);
-  slice.addEventListener("animationend", () => slice.remove(), { once: true });
 }
 
 function createKeyAura(control, hue) {
@@ -355,47 +274,42 @@ function createKeyAura(control, hue) {
   }
 
   aura.addEventListener("animationend", () => aura.remove(), { once: true });
-  window.setTimeout(() => aura.remove(), extremeMode ? 1200 : 1050);
+  window.setTimeout(() => aura.remove(), 1100);
 }
 
 function pulseInterface(hue) {
   document.documentElement.style.setProperty("--pulse-hue", hue);
-  boostGlyphRain();
   window.cancelAnimationFrame(pulseFrame);
   window.clearTimeout(pulseTimer);
   window.clearTimeout(impactTimer);
-  terminal.classList.remove("is-pulsing");
+  informationPanel.classList.remove("is-pulsing");
   stage.classList.remove("is-impacting");
   pulseFrame = window.requestAnimationFrame(() => {
-    terminal.classList.add("is-pulsing");
+    informationPanel.classList.add("is-pulsing");
     stage.classList.add("is-impacting");
-    pulseTimer = window.setTimeout(() => terminal.classList.remove("is-pulsing"), 720);
-    impactTimer = window.setTimeout(() => stage.classList.remove("is-impacting"), 340);
+    pulseTimer = window.setTimeout(() => informationPanel.classList.remove("is-pulsing"), 720);
+    impactTimer = window.setTimeout(() => stage.classList.remove("is-impacting"), 360);
   });
 }
 
-function playSyntheticClick(index, hue) {
+function playFriendlyChime(index, hue) {
   try {
     audioContext ??= new AudioContext();
     const now = audioContext.currentTime;
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
-    const filter = audioContext.createBiquadFilter();
 
-    oscillator.type = "square";
-    oscillator.frequency.setValueAtTime(105 + (index % 8) * 18 + (hue % 11), now);
-    oscillator.frequency.exponentialRampToValueAtTime(54 + (index % 5) * 9, now + 0.1);
-    filter.type = "lowpass";
-    filter.frequency.value = 680;
+    oscillator.type = index % 2 ? "sine" : "triangle";
+    oscillator.frequency.setValueAtTime(330 + (index % 6) * 36 + (hue % 7), now);
+    oscillator.frequency.exponentialRampToValueAtTime(470 + (index % 4) * 42, now + 0.11);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(extremeMode ? 0.07 : 0.035, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    gain.gain.exponentialRampToValueAtTime(extremeMode ? 0.045 : 0.026, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
 
-    oscillator.connect(filter);
-    filter.connect(gain);
+    oscillator.connect(gain);
     gain.connect(audioContext.destination);
     oscillator.start(now);
-    oscillator.stop(now + 0.13);
+    oscillator.stop(now + 0.18);
   } catch {
     // The visual interface remains fully functional if audio is unavailable.
   }
@@ -404,12 +318,12 @@ function playSyntheticClick(index, hue) {
 function activateControl(control, event, label, index) {
   const hue = HUES[index % HUES.length];
   interactionCount += 1;
-  wakeTerminal();
+  setInformationPanelOpen(true);
   pulseInterface(hue);
-  createTerminalSequence(label, index);
-  advanceDownloads();
-  if (extremeMode) advanceDownloads();
-  playSyntheticClick(index, hue);
+  createFriendlySequence(label, index);
+  advanceJourney();
+  if (extremeMode) advanceJourney();
+  playFriendlyChime(index, hue);
   video.play().catch(() => {});
 
   const rect = control.getBoundingClientRect();
@@ -418,8 +332,7 @@ function activateControl(control, event, label, index) {
   createKeyAura(control, hue);
   createRipple(clientX, clientY, hue);
   if (extremeMode) {
-    createRipple(clientX + rect.width * 0.08, clientY - rect.height * 0.06, (hue + 42) % 360);
-    addLog(`[OVERCLOCK] vector gain ${(2.4 + Math.random() * 5.6).toFixed(2)}x`, "warning");
+    createRipple(clientX + rect.width * 0.08, clientY - rect.height * 0.06, (hue + 28) % 360);
   }
 
   control.classList.add("is-active");
@@ -482,7 +395,7 @@ async function mountSvgControls() {
 
   const controls = Array.from(svg.querySelectorAll("#BUTTONS path"));
   controls.forEach((control, index) => {
-    configureControl(control, CONTROL_NAMES[index] ?? `CONTROL-${index + 1}`, index);
+    configureControl(control, CONTROL_NAMES[index] ?? `OPCIÓN ${index + 1}`, index);
   });
 
   addLargePanelHitAreas(svg);
@@ -524,67 +437,18 @@ document.addEventListener("fullscreenchange", () => {
 document.addEventListener("contextmenu", (event) => event.preventDefault());
 document.addEventListener("dragstart", (event) => event.preventDefault());
 
-function buildGlyphRain() {
-  const streamCount = Math.max(20, Math.min(42, Math.round(glyphRain.clientWidth / 48)));
-  const fragment = document.createDocumentFragment();
-
-  for (let streamIndex = 0; streamIndex < streamCount; streamIndex += 1) {
-    const stream = document.createElement("span");
-    const glyphCount = 5 + Math.floor(Math.random() * 4);
-    const duration = 3.8 + Math.random() * 3.4;
-    const extremeDuration = 1.25 + Math.random() * 1.5;
-    stream.className = `glyph-stream${streamIndex % 7 === 0 ? " is-hot" : ""}`;
-    stream.style.setProperty("--stream-x", `${((streamIndex + 0.35 + Math.random() * 0.3) / streamCount) * 100}%`);
-    stream.style.setProperty("--stream-color", MATRIX_PALETTE[streamIndex % MATRIX_PALETTE.length]);
-    stream.style.setProperty("--rain-duration", `${duration.toFixed(2)}s`);
-    stream.style.setProperty("--rain-extreme-duration", `${extremeDuration.toFixed(2)}s`);
-    stream.style.setProperty("--rain-delay", `${(-Math.random() * duration).toFixed(2)}s`);
-    stream.style.setProperty("--rain-drift", `${(-0.45 + Math.random() * 0.9).toFixed(2)}cqw`);
-
-    for (let glyphIndex = 0; glyphIndex < glyphCount; glyphIndex += 1) {
-      const glyph = document.createElement("i");
-      glyph.textContent = MATRIX_GLYPHS[(streamIndex * 5 + glyphIndex * 3) % MATRIX_GLYPHS.length];
-      glyph.style.setProperty("--glyph-alpha", (1 - glyphIndex / (glyphCount + 1)).toFixed(2));
-      stream.append(glyph);
-    }
-
-    fragment.append(stream);
-  }
-
-  glyphRain.replaceChildren(fragment);
+function updateClock() {
+  const value = clock();
+  panelClock.textContent = value;
+  panelClock.dateTime = new Date().toISOString();
 }
 
-function scheduleGlyphRainBuild() {
-  window.cancelAnimationFrame(glyphRainResizeFrame);
-  glyphRainResizeFrame = window.requestAnimationFrame(buildGlyphRain);
-}
-
-function boostGlyphRain() {
-  window.clearTimeout(glyphRainBurstTimer);
-  glyphRain.classList.remove("is-bursting");
-  window.requestAnimationFrame(() => {
-    glyphRain.classList.add("is-bursting");
-    glyphRainBurstTimer = window.setTimeout(() => glyphRain.classList.remove("is-bursting"), 760);
-  });
-}
-
-function updateTelemetry() {
-  terminalClock.textContent = nowCode();
-  telemetryLatency.textContent = `${(1.5 + Math.random() * 5.8).toFixed(1).padStart(4, "0")} MS`;
-  telemetryEntropy.textContent = `${(82 + Math.random() * 17).toFixed(2)}%`;
-  packetRate.textContent = `${(terminalAwake ? 1.2 + Math.random() * 8.7 : 0).toFixed(2)} TB/S`;
-}
-
-function backgroundTransfers() {
-  if (!terminalAwake) return;
-  const active = Object.keys(downloads).filter((name) => downloads[name] > 0 && downloads[name] < 100);
+function refreshJourney() {
+  if (!panelOpen) return;
+  const active = Object.keys(journey).filter((name) => journey[name] > 0 && journey[name] < 100);
   active.forEach((name) => {
-    const gain = extremeMode ? 2.8 + Math.random() * 5.2 : 0.8 + Math.random() * 2.3;
-    downloads[name] = Math.min(100, downloads[name] + gain);
-    updateDownloadElement(name);
-    if (downloads[name] === 100) {
-      addLog(`[DONE] ${name.toUpperCase()} checksum ${hex(6)} OK`, "success");
-    }
+    journey[name] = Math.min(100, journey[name] + 0.45 + Math.random() * 0.8);
+    updateJourneyElement(name);
   });
 }
 
@@ -602,12 +466,12 @@ function initializeRemoteBridge() {
   remoteBridge.addEventListener("status", (event) => {
     const { status } = event.detail;
     if (status === "connected") {
-      addLog("[LINK] Render WebSocket uplink established", "success");
+      setFriendlyMessage("Control remoto conectado · Remote control connected");
       publishState(true);
     } else if (status === "local") {
       publishState(true);
     } else if (status === "error") {
-      addLog("[LINK] remote transport interrupted", "warning");
+      setFriendlyMessage("La conexión remota está en pausa · Remote connection paused");
     }
   });
 
@@ -615,14 +479,14 @@ function initializeRemoteBridge() {
     const { message, value } = event.detail;
 
     switch (message) {
-      case "terminal.open":
-        setTerminalOpen(true);
+      case "panel.open":
+        setInformationPanelOpen(true);
         break;
-      case "terminal.close":
-        setTerminalOpen(false);
+      case "panel.close":
+        setInformationPanelOpen(false);
         break;
-      case "terminal.set":
-        setTerminalOpen(valueAsBoolean(value, terminalAwake));
+      case "panel.set":
+        setInformationPanelOpen(valueAsBoolean(value, panelOpen));
         break;
       case "display.brightness": {
         const level = typeof value === "object" ? value?.level : value;
@@ -658,9 +522,9 @@ function initializeRemoteBridge() {
 
 async function initialize() {
   try {
-    loadingLabel.textContent = "MAPPING VECTOR CONTROLS";
+    loadingLabel.textContent = "PREPARANDO CONTROLES · PREPARING CONTROLS";
     const controlCount = await mountSvgControls();
-    loadingLabel.textContent = `${controlCount} TACTILE VECTORS ONLINE`;
+    loadingLabel.textContent = `${controlCount} CONTROLES LISTOS · CONTROLS READY`;
 
     if (video.readyState < 2) {
       await new Promise((resolve) => {
@@ -670,15 +534,13 @@ async function initialize() {
     }
 
     await document.fonts.ready;
-    buildGlyphRain();
-    addLog("$ trh-gate --standby --channel=02", "command");
-    addLog("[SYS] awaiting tactile vector...", "");
+    Object.keys(journey).forEach(updateJourneyElement);
+    updateClock();
     publishState(true);
     window.setTimeout(() => loadingCover.classList.add("is-hidden"), 420);
 
-    // Visual QA hook: opening the local page with ?demo=1 fires one vector
-    // without changing the normal installation behaviour.
-    if (new URLSearchParams(window.location.search).has("demo")) {
+    const parameters = new URLSearchParams(window.location.search);
+    if (parameters.has("demo")) {
       window.setTimeout(() => {
         const control = svgMount.querySelector("#BUTTONS path");
         if (!control) return;
@@ -692,34 +554,33 @@ async function initialize() {
       }, 900);
     }
 
-    if (new URLSearchParams(window.location.search).has("remoteDemo")) {
+    if (parameters.has("remoteDemo")) {
       window.setTimeout(() => {
-        setTerminalOpen(true);
+        setInformationPanelOpen(true);
         setDisplayBrightness(72);
         setExtremeMode(true);
         showAccessPopup({ duration: 9000 });
       }, 780);
     }
 
-    if (new URLSearchParams(window.location.search).has("extremeDemo")) {
+    if (parameters.has("extremeDemo")) {
       window.setTimeout(() => {
-        setTerminalOpen(true);
+        setInformationPanelOpen(true);
         setExtremeMode(true);
-        advanceDownloads("cipher");
-        advanceDownloads("handshake");
-        advanceDownloads("payload");
-        createTerminalSequence("OVERCLOCK", 9);
+        advanceJourney("route");
+        advanceJourney("information");
+        advanceJourney("access");
+        createFriendlySequence("DYNAMIC", 4);
       }, 780);
     }
   } catch (error) {
-    loadingLabel.textContent = "INTERFACE DEGRADED // CHECK LOCAL SERVER";
+    loadingLabel.textContent = "EXPERIENCIA DISPONIBLE CON FUNCIONES LIMITADAS";
     console.error(error);
     window.setTimeout(() => loadingCover.classList.add("is-hidden"), 1800);
   }
 }
 
-window.addEventListener("resize", scheduleGlyphRainBuild, { passive: true });
-window.setInterval(updateTelemetry, 280);
-window.setInterval(backgroundTransfers, 460);
+window.setInterval(updateClock, 1000);
+window.setInterval(refreshJourney, 1700);
 initializeRemoteBridge();
 initialize();

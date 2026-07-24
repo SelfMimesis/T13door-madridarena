@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: t10gurathim-hero
+    name: t13door-madridarena
     runtime: node
     plan: free
     buildCommand: npm ci --omit=dev

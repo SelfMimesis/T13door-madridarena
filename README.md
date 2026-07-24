@@ -1,10 +1,12 @@
-# TRH Station Gate Hack 02
+# TRH T13 · Madrid Arena
 
-Experiencia táctil a resolución maestra `1920 × 1200`, construida sobre el vídeo y el SVG originales. Incluye una pantalla principal y un controlador remoto para tablet.
+Experiencia táctil construida a resolución maestra `2160 × 1440` (3:2) para la puerta T13 de Madrid Arena.
+
+La pantalla combina el nuevo vídeo y la botonera SVG con un panel de bienvenida claro y accesible, información bilingüe de orientación, estado del recorrido y ayuda al visitante.
 
 ## Páginas
 
-- `index.html`: interfaz principal con vídeo, botonera SVG y terminal.
+- `index.html`: experiencia principal con vídeo, controles táctiles y panel informativo.
 - `controller.html`: controlador remoto responsive.
 
 ## Arranque local
@@ -17,51 +19,28 @@ Si ambas páginas están abiertas en el mismo navegador y origen, pueden probars
 
 Para abrir la pantalla en modo instalación, haz doble clic en `START_KIOSK.bat`.
 
-## Render: vídeo y WebSocket
+## Recursos visuales
 
-El proyecto incluye un servidor Node preparado para Render. El mismo proceso:
+- vídeo H.264 a `2160 × 1440`, 24 fps y `10,041667 s`;
+- formato `yuv420p` y cabecera MP4 adelantada (`faststart`);
+- tamaño optimizado de aproximadamente 7 MB;
+- SVG táctil nativo con `viewBox="0 0 2160 1440"`.
 
-- sirve la web y el vídeo optimizado con `HTTP Range` y CORS;
-- escucha en `0.0.0.0` y en la variable `PORT` de Render;
-- retransmite los mensajes del controller por WebSocket en `/ws`, agrupados por `room`;
-- limita cada mensaje WebSocket a 64 KiB y mantiene conexiones mediante ping/pong.
+El vídeo se sirve desde `assets/station-gate-masterloop.mp4`, también al publicar el proyecto con GitHub Pages.
 
-La configuración de producción ya apunta a:
+## Control remoto
 
-```text
-https://t10gurathim-hero.onrender.com/assets/station-gate-masterloop.mp4
-wss://t10gurathim-hero.onrender.com/ws
-```
+El controlador permite:
 
-En Render usa `npm ci --omit=dev` como Build Command y `npm start` como Start Command. El archivo `render.yaml` contiene esos valores.
+- mostrar o dejar en reposo el panel de bienvenida;
+- ajustar el brillo entre 0 y 100;
+- mostrar el aviso `ACCESS TO THE DOOR`;
+- activar o desactivar el modo visual dinámico;
+- sincronizar el estado de la pantalla.
 
-También puedes escribir otra URL en el panel `UPLINK` del controller; se guarda en `localStorage`. Consulta `WEBSOCKET_PROTOCOL.md` para el formato de mensajes.
+La sala predeterminada es `t13-gate-03`. Consulta `WEBSOCKET_PROTOCOL.md` para el formato de mensajes.
 
-## Controles remotos
-
-- Abrir y cerrar la terminal.
-- Ajustar el brillo entre 0 y 100; la pantalla lo convierte en opacidad de una capa negra de 0 a 0,88.
-- Mostrar el popup `ACCESS TO THE DOOR`.
-- Activar/desactivar el modo extremo.
-- Sincronizar el estado de la pantalla de vuelta al controlador.
-
-## Vídeo y GitHub Pages
-
-El máster original de `106.387.600` bytes se ha optimizado a `14.651.003` bytes:
-
-- resolución `1920 × 1200`;
-- 24 fps y duración `10,041667 s`;
-- H.264 High, nivel 5.0, `yuv420p`;
-- índice MP4 al inicio (`faststart`);
-- SSIM `0,993323` frente al máster.
-
-En GitHub Pages la pantalla solicita el vídeo a Render. Si Render no está disponible, hace fallback automático al MP4 incluido en el repositorio.
-
-GitHub Pages debe publicarse desde la raíz de la rama `main`. El archivo `.nojekyll` evita procesamiento innecesario.
-
-## Rendimiento
-
-Los efectos principales se ejecutan sobre capas compuestas, sin medir el DOM en cada fotograma. La lluvia de glifos Automatron usa animaciones de composición por `transform`, acelera y añade puntas amarillas/chispas en modo extremo, y baja su carga cuando la terminal está cerrada. Cada pulsación crea un aura SVG independiente que se desvanece suavemente sin bloquear la botonera.
+El blueprint `render.yaml` define el servicio `t13door-madridarena`; la configuración remota usa `wss://t13door-madridarena.onrender.com/ws`.
 
 ## Pantalla completa
 

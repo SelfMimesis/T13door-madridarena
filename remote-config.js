@@ -5,15 +5,14 @@
  * endpoint, for example: wss://your-service.onrender.com/ws
  *
  * URL parameters always take precedence:
- *   ?ws=wss%3A%2F%2Fyour-service.onrender.com%2Fws&room=t10-gate-02
+ *   ?ws=wss%3A%2F%2Fyour-service.onrender.com%2Fws&room=t13-gate-03
  *
  * Do not place passwords or private API keys in this file: it is public code.
  */
 export const TRH_CONFIG = Object.freeze({
-  websocketUrl: "wss://t10gurathim-hero.onrender.com/ws",
-  room: "t10-gate-02",
+  websocketUrl: "wss://t13door-madridarena.onrender.com/ws",
+  room: "t13-gate-03",
   videoUrl: "./assets/station-gate-masterloop.mp4",
-  renderVideoUrl: "https://t10gurathim-hero.onrender.com/assets/station-gate-masterloop.mp4",
   reconnectBaseMs: 700,
   reconnectMaxMs: 12000,
   keepAliveMs: 20000,
@@ -72,6 +71,5 @@ export function saveRemoteConfig({ endpoint, room }) {
 export function resolveVideoUrl() {
   const parameters = new URLSearchParams(window.location.search);
   if (parameters.get("video")) return parameters.get("video");
-  if (window.location.hostname.endsWith(".github.io")) return TRH_CONFIG.renderVideoUrl;
   return TRH_CONFIG.videoUrl;
 }

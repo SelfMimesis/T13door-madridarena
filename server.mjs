@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { WebSocket, WebSocketServer } from "ws";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
-const port = Number(process.env.PORT || process.env.T10_PORT || 4173);
-const host = process.env.T10_HOST || "0.0.0.0";
+const port = Number(process.env.PORT || process.env.T13_PORT || 4173);
+const host = process.env.T13_HOST || "0.0.0.0";
 const maxMessageBytes = 64 * 1024;
 const rooms = new Map();
 
@@ -109,7 +109,7 @@ server.on("upgrade", (request, socket, head) => {
 
 websocketServer.on("connection", (socket, request) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
-  const room = (url.searchParams.get("room") || "t10-gate-02").trim().slice(0, 80);
+  const room = (url.searchParams.get("room") || "t13-gate-03").trim().slice(0, 80);
   const peers = rooms.get(room) || new Set();
   rooms.set(room, peers);
   peers.add(socket);
