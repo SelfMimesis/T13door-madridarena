@@ -27,13 +27,14 @@
       <div class="extreme-atmosphere" aria-hidden="true"></div>
 
       <section id="information-panel" class="info-panel is-awake" aria-label="Información para visitantes" aria-live="polite">
-        <div class="info-panel-glow" aria-hidden="true"></div>
+        <div class="video-window-glass" aria-hidden="true"></div>
+        <span class="reactive-scan" aria-hidden="true"></span>
+        <div id="led-particle-layer" class="led-particle-layer" aria-hidden="true"></div>
 
         <header class="info-panel-header">
-          <span class="info-mark" aria-hidden="true"></span>
           <span class="info-panel-title">
             <small>TRH · MADRID ARENA</small>
-            <strong>STATION GUIDE</strong>
+            <strong>LIVE STATION GUIDE</strong>
           </span>
           <span id="panel-state" class="info-panel-state">
             <i aria-hidden="true"></i>
@@ -43,50 +44,39 @@
         </header>
 
         <div class="info-panel-body">
-          <div class="welcome-column">
-            <span class="welcome-kicker">BIENVENIDO · WELCOME</span>
-            <strong id="welcome-message">Elige una ruta para comenzar</strong>
+          <svg class="led-drawing led-drawing--route" viewBox="0 0 120 64" aria-hidden="true">
+            <path pathLength="100" d="M8 32h72M54 8l26 24-26 24" />
+            <path pathLength="100" d="M84 8l26 24-26 24" />
+          </svg>
+
+          <div class="command-copy">
+            <span class="command-kicker">BIENVENIDO · WELCOME</span>
+            <strong id="welcome-message">ELIGE UNA RUTA · CHOOSE A ROUTE</strong>
             <div id="message-feed" class="message-feed">
-              <p>Selecciona cualquier control iluminado · Choose any illuminated control</p>
+              <p>TOCA UN CONTROL ILUMINADO · TOUCH AN ILLUMINATED CONTROL</p>
             </div>
           </div>
 
-          <div class="journey-column" aria-label="Preparación del recorrido">
-            <div class="journey-heading">
-              <span>YOUR JOURNEY</span>
-              <span id="journey-status">ON TIME</span>
-            </div>
+          <svg class="led-drawing led-drawing--gate" viewBox="0 0 120 64" aria-hidden="true">
+            <path pathLength="100" d="M16 56V8h60v48M34 56V24h42" />
+            <circle cx="94" cy="18" r="8" />
+            <path pathLength="100" d="M94 28v18M82 37h24M94 46 82 58M94 46l12 12" />
+          </svg>
+        </div>
 
-            <div class="journey-step" data-task="route">
-              <div class="journey-meta">
-                <span>RUTA · ROUTE</span>
-                <span class="journey-value">00%</span>
-              </div>
-              <div class="progress-track"><span class="progress-fill"></span></div>
-            </div>
-
-            <div class="journey-step" data-task="information">
-              <div class="journey-meta">
-                <span>INFO EN DIRECTO · LIVE INFO</span>
-                <span class="journey-value">00%</span>
-              </div>
-              <div class="progress-track"><span class="progress-fill"></span></div>
-            </div>
-
-            <div class="journey-step" data-task="access">
-              <div class="journey-meta">
-                <span>ACCESO · ACCESS</span>
-                <span class="journey-value">00%</span>
-              </div>
-              <div class="progress-track"><span class="progress-fill"></span></div>
-            </div>
+        <div class="command-marquee" aria-hidden="true">
+          <div class="command-marquee-track">
+            <span>NORTE · NORTH</span><i></i>
+            <span>ENTRAR · ENTER</span><i></i>
+            <span>CONECTAR · CONNECT</span><i></i>
+            <span>DESCUBRIR · DISCOVER</span><i></i>
+            <span>CONTINUAR · CONTINUE</span><i></i>
+            <span>NORTE · NORTH</span><i></i>
+            <span>ENTRAR · ENTER</span><i></i>
+            <span>CONECTAR · CONNECT</span><i></i>
+            <span>DESCUBRIR · DISCOVER</span><i></i>
+            <span>CONTINUAR · CONTINUE</span><i></i>
           </div>
-
-          <aside class="service-column" aria-label="Estado del servicio">
-            <div><span>PUERTA · GATE</span><strong>T13</strong></div>
-            <div><span>ESTADO · STATUS</span><strong>OPEN</strong></div>
-            <div><span>AYUDA · HELP</span><strong>AVAILABLE</strong></div>
-          </aside>
         </div>
       </section>
 
@@ -120,14 +110,16 @@
       </div>
 
       <div id="loading-cover" class="loading-cover" aria-live="polite">
+        <span class="loading-kicker">TRH · MADRID ARENA</span>
         <img
           class="loading-mark"
           src="./assets/transrollinhyfa-controller-mark.svg"
           alt=""
           aria-hidden="true"
         />
+        <strong class="loading-title">STATION GATE T13</strong>
         <div class="loading-track"><span></span></div>
-        <span id="loading-label">PREPARANDO LA EXPERIENCIA · PREPARING EXPERIENCE</span>
+        <span id="loading-label" class="loading-label">PREPARANDO LA EXPERIENCIA · PREPARING EXPERIENCE</span>
       </div>
     </main>
 

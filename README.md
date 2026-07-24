@@ -2,7 +2,7 @@
 
 Experiencia táctil construida a resolución maestra `2160 × 1440` (3:2) para la puerta T13 de Madrid Arena.
 
-La pantalla combina el nuevo vídeo y la botonera SVG con un panel de bienvenida claro y accesible, información bilingüe de orientación, estado del recorrido y ayuda al visitante.
+La pantalla combina el nuevo vídeo y la botonera SVG con una ventana de vídeo abierta. Sobre ella se muestran comandos bilingües de gran formato en Automatron y pictogramas LED que reaccionan a cada pulsación con dirección, color, barridos y partículas, sin barras de progreso.
 
 ## Páginas
 

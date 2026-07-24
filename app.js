@@ -9,7 +9,7 @@ const panelState = document.querySelector("#panel-state span");
 const panelClock = document.querySelector("#panel-clock");
 const welcomeMessage = document.querySelector("#welcome-message");
 const messageFeed = document.querySelector("#message-feed");
-const journeyStatus = document.querySelector("#journey-status");
+const ledParticleLayer = document.querySelector("#led-particle-layer");
 const effectsLayer = document.querySelector("#effects-layer");
 const fullscreenZone = document.querySelector("#fullscreen-zone");
 const fullscreenRecovery = document.querySelector("#fullscreen-recovery");
@@ -56,28 +56,21 @@ const CONTROL_NAMES = [
 
 const PANEL_NAMES = ["EXPLORE", "CONNECT", "DISCOVER", "CONTINUE"];
 const HUES = [188, 194, 202, 214, 176, 224];
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const journey = {
-  route: 18,
-  information: 54,
-  access: 76,
-};
-
-const FRIENDLY_HEADLINES = [
-  "Estamos preparando tu recorrido",
-  "Tu próxima indicación está lista",
-  "Todo preparado para continuar",
-  "Información actualizada para ti",
-  "Gracias, estamos contigo",
+const MOVING_COMMANDS = [
+  "AVANZA · MOVE FORWARD",
+  "RUTA LISTA · ROUTE READY",
+  "ENTRAR · ENTER",
+  "CONTINUAR · CONTINUE",
+  "SELECCION CONFIRMADA · CONFIRMED",
 ];
 
 const FRIENDLY_DETAILS = [
-  "Sigue los controles iluminados · Follow the illuminated controls",
-  "La información de la estación está al día · Station information is up to date",
-  "Avanza con calma; tu ruta está disponible · Your route is ready",
-  "Puedes pedir ayuda en cualquier momento · Help is always available",
-  "Selección confirmada · Selection confirmed",
+  "SIGUE LAS LUCES · FOLLOW THE LIGHTS",
+  "INFORMACION EN DIRECTO · LIVE INFORMATION",
+  "TU RUTA ESTA DISPONIBLE · YOUR ROUTE IS READY",
+  "AYUDA DISPONIBLE · HELP IS AVAILABLE",
+  "PUERTA T13 ABIERTA · GATE T13 OPEN",
 ];
 
 let interactionCount = 0;
@@ -85,6 +78,8 @@ let panelOpen = true;
 let pulseTimer = 0;
 let impactTimer = 0;
 let pulseFrame = 0;
+let ledReactionTimer = 0;
+const upperPanelTimers = new Map();
 let accessFrame = 0;
 let audioContext;
 let auraGroup;
@@ -145,11 +140,11 @@ function setInformationPanelOpen(open, options = {}) {
   panelState.textContent = panelOpen ? "READY TO HELP" : "PANEL RESTING";
 
   if (announce && changed) {
-    welcomeMessage.textContent = panelOpen ? "¿A dónde quieres ir?" : "Información en pausa";
+    welcomeMessage.textContent = panelOpen ? "ELIGE UNA RUTA · CHOOSE A ROUTE" : "PANEL EN PAUSA · PANEL RESTING";
     setFriendlyMessage(
       panelOpen
-        ? "Elige una opción para recibir indicaciones · Choose an option for guidance"
-        : "El panel puede reactivarse desde el control remoto · The panel can be shown again",
+        ? "TOCA UN CONTROL ILUMINADO · TOUCH AN ILLUMINATED CONTROL"
+        : "ACTIVA EL PANEL DESDE EL CONTROL REMOTO · USE THE REMOTE CONTROL",
     );
   }
 
@@ -175,11 +170,11 @@ function setExtremeMode(enabled, options = {}) {
   video.playbackRate = extremeMode ? 1.22 : 1;
 
   if (announce && changed) {
-    welcomeMessage.textContent = extremeMode ? "Modo visual dinámico activado" : "Visualización tranquila restaurada";
+    welcomeMessage.textContent = extremeMode ? "MODO DINAMICO · DYNAMIC MODE" : "MODO ESTANDAR · STANDARD MODE";
     setFriendlyMessage(
       extremeMode
-        ? "Más color y movimiento · More colour and motion"
-        : "Movimiento y color en modo estándar · Standard visual mode",
+        ? "MAS COLOR Y MOVIMIENTO · MORE COLOUR AND MOTION"
+        : "MOVIMIENTO SUAVE · GENTLE MOTION",
     );
   }
 
@@ -218,31 +213,57 @@ function showAccessPopup(value = {}, options = {}) {
   doorAccessPopup.setAttribute("aria-hidden", "false");
   accessVisible = true;
   pulseInterface(188);
+  triggerLedReaction(4, 188, "CONFIRMAR");
   accessTimer = window.setTimeout(() => hideAccessPopup(), duration);
   if (publish) publishState();
 }
 
-function updateJourneyElement(name) {
-  const step = document.querySelector(`.journey-step[data-task="${name}"]`);
-  if (!step) return;
-  step.classList.toggle("is-complete", journey[name] >= 100);
-  step.querySelector(".progress-fill").style.width = `${journey[name]}%`;
-  step.querySelector(".journey-value").textContent = `${String(Math.floor(journey[name])).padStart(2, "0")}%`;
-  journeyStatus.textContent = Object.values(journey).every((value) => value >= 100) ? "READY" : "ON TIME";
-}
-
-function advanceJourney(forceTask) {
-  const taskNames = Object.keys(journey);
-  const selected = forceTask ?? taskNames[interactionCount % taskNames.length];
-
-  if (journey[selected] >= 100) journey[selected] = 16;
-  journey[selected] = Math.min(100, journey[selected] + 8 + Math.random() * 17);
-  updateJourneyElement(selected);
-}
-
 function createFriendlySequence(label, index) {
-  welcomeMessage.textContent = FRIENDLY_HEADLINES[index % FRIENDLY_HEADLINES.length];
+  welcomeMessage.textContent = `${label} · ${MOVING_COMMANDS[index % MOVING_COMMANDS.length]}`;
+  welcomeMessage.classList.remove("is-updating");
+  void welcomeMessage.offsetWidth;
+  welcomeMessage.classList.add("is-updating");
   setFriendlyMessage(`${label} · ${FRIENDLY_DETAILS[index % FRIENDLY_DETAILS.length]}`);
+}
+
+function createLedParticleBurst(hue, reverse = false) {
+  const particleCount = extremeMode ? 22 : 14;
+
+  for (let index = 0; index < particleCount; index += 1) {
+    const particle = document.createElement("span");
+    const fromLeft = (index % 2 === 0) !== reverse;
+    const distance = 7 + Math.random() * (extremeMode ? 30 : 22);
+    const verticalDrift = -2.2 + Math.random() * 4.4;
+    particle.className = "led-particle";
+    particle.style.left = fromLeft ? "6.2%" : "93.8%";
+    particle.style.top = `${34 + Math.random() * 34}%`;
+    particle.style.setProperty("--particle-hue", hue);
+    particle.style.setProperty("--particle-dx", `${fromLeft ? distance : -distance}cqw`);
+    particle.style.setProperty("--particle-dy", `${verticalDrift.toFixed(2)}cqw`);
+    particle.style.setProperty("--particle-delay", `${index * 18}ms`);
+    particle.style.setProperty("--particle-size", `${(0.11 + Math.random() * 0.18).toFixed(2)}cqw`);
+    ledParticleLayer.append(particle);
+    particle.addEventListener("animationend", () => particle.remove(), { once: true });
+    window.setTimeout(() => particle.remove(), 1500);
+  }
+
+  while (ledParticleLayer.childElementCount > 32) {
+    ledParticleLayer.firstElementChild?.remove();
+  }
+}
+
+function triggerLedReaction(index, hue, label = "") {
+  const reverse = /OESTE|WEST|VOLVER|BACK/i.test(label) || index % 8 === 3;
+  window.clearTimeout(ledReactionTimer);
+  informationPanel.classList.remove("is-reacting", "is-reverse");
+  void informationPanel.offsetWidth;
+  informationPanel.style.setProperty("--reaction-hue", hue);
+  informationPanel.classList.toggle("is-reverse", reverse);
+  informationPanel.classList.add("is-reacting");
+  createLedParticleBurst(hue, reverse);
+  ledReactionTimer = window.setTimeout(() => {
+    informationPanel.classList.remove("is-reacting", "is-reverse");
+  }, extremeMode ? 1280 : 980);
 }
 
 function createRipple(clientX, clientY, hue) {
@@ -315,14 +336,38 @@ function playFriendlyChime(index, hue) {
   }
 }
 
+function animateUpperPanel(control, hue) {
+  const panelIndex = Number(control.dataset.upperPanel);
+  if (!Number.isInteger(panelIndex)) return;
+
+  window.clearTimeout(upperPanelTimers.get(panelIndex));
+  const panelVisuals = Array.from(
+    svgMount.querySelectorAll(
+      `.upper-panel-outline[data-upper-panel="${panelIndex}"], .upper-panel-copy[data-upper-panel="${panelIndex}"]`,
+    ),
+  );
+
+  panelVisuals.forEach((element) => {
+    element.classList.remove("is-upper-active");
+    element.style.setProperty("--button-hue", hue);
+  });
+  void svgMount.offsetWidth;
+  panelVisuals.forEach((element) => element.classList.add("is-upper-active"));
+
+  const timer = window.setTimeout(() => {
+    panelVisuals.forEach((element) => element.classList.remove("is-upper-active"));
+    upperPanelTimers.delete(panelIndex);
+  }, extremeMode ? 1180 : 880);
+  upperPanelTimers.set(panelIndex, timer);
+}
+
 function activateControl(control, event, label, index) {
   const hue = HUES[index % HUES.length];
   interactionCount += 1;
   setInformationPanelOpen(true);
   pulseInterface(hue);
+  triggerLedReaction(index, hue, label);
   createFriendlySequence(label, index);
-  advanceJourney();
-  if (extremeMode) advanceJourney();
   playFriendlyChime(index, hue);
   video.play().catch(() => {});
 
@@ -336,7 +381,11 @@ function activateControl(control, event, label, index) {
   }
 
   control.classList.add("is-active");
-  window.setTimeout(() => control.classList.remove("is-active"), 360);
+  animateUpperPanel(control, hue);
+  window.setTimeout(
+    () => control.classList.remove("is-active"),
+    control.classList.contains("hot-panel") ? 880 : 360,
+  );
 }
 
 function configureControl(control, label, index) {
@@ -366,14 +415,49 @@ function addLargePanelHitAreas(svg) {
   panelGroup.id = "LARGE_PANEL_BUTTONS";
 
   sourcePanels.forEach((source, index) => {
+    const hue = HUES[(CONTROL_NAMES.length + index) % HUES.length];
+    source.classList.add("upper-panel-outline");
+    source.dataset.upperPanel = String(index);
+    source.style.setProperty("--button-hue", hue);
+    source.style.setProperty("--upper-delay", `${index * -0.72}s`);
+
     const hitArea = source.cloneNode(false);
     hitArea.removeAttribute("class");
     hitArea.classList.add("hot-panel");
+    hitArea.dataset.upperPanel = String(index);
+    hitArea.style.setProperty("--upper-delay", `${index * -0.72}s`);
     configureControl(hitArea, PANEL_NAMES[index], CONTROL_NAMES.length + index);
     panelGroup.append(hitArea);
   });
 
   svg.append(panelGroup);
+}
+
+function tagUpperPanelCopy(svg) {
+  const panelOutlines = Array.from(svg.querySelectorAll(".upper-panel-outline"));
+  const panelBounds = panelOutlines.map((outline) => outline.getBBox());
+  const copyGroup = svg.querySelector("#UI_Text");
+  if (!copyGroup) return;
+
+  Array.from(copyGroup.children).forEach((element) => {
+    const bounds = element.getBBox();
+    const centerX = bounds.x + bounds.width / 2;
+    const centerY = bounds.y + bounds.height / 2;
+    const panelIndex = panelBounds.findIndex(
+      (panel) =>
+        centerX >= panel.x &&
+        centerX <= panel.x + panel.width &&
+        centerY >= panel.y &&
+        centerY <= panel.y + panel.height,
+    );
+    if (panelIndex < 0) return;
+
+    const hue = HUES[(CONTROL_NAMES.length + panelIndex) % HUES.length];
+    element.classList.add("upper-panel-copy");
+    element.dataset.upperPanel = String(panelIndex);
+    element.style.setProperty("--button-hue", hue);
+    element.style.setProperty("--upper-delay", `${panelIndex * -0.72}s`);
+  });
 }
 
 async function mountSvgControls() {
@@ -400,6 +484,7 @@ async function mountSvgControls() {
 
   addLargePanelHitAreas(svg);
   svgMount.replaceChildren(svg);
+  tagUpperPanelCopy(svg);
   return controls.length + PANEL_NAMES.length;
 }
 
@@ -443,15 +528,6 @@ function updateClock() {
   panelClock.dateTime = new Date().toISOString();
 }
 
-function refreshJourney() {
-  if (!panelOpen) return;
-  const active = Object.keys(journey).filter((name) => journey[name] > 0 && journey[name] < 100);
-  active.forEach((name) => {
-    journey[name] = Math.min(100, journey[name] + 0.45 + Math.random() * 0.8);
-    updateJourneyElement(name);
-  });
-}
-
 function valueAsBoolean(value, fallback = false) {
   if (typeof value === "boolean") return value;
   if (value && typeof value === "object" && "enabled" in value) return Boolean(value.enabled);
@@ -466,12 +542,12 @@ function initializeRemoteBridge() {
   remoteBridge.addEventListener("status", (event) => {
     const { status } = event.detail;
     if (status === "connected") {
-      setFriendlyMessage("Control remoto conectado · Remote control connected");
+      setFriendlyMessage("CONTROL REMOTO CONECTADO · REMOTE CONTROL CONNECTED");
       publishState(true);
     } else if (status === "local") {
       publishState(true);
     } else if (status === "error") {
-      setFriendlyMessage("La conexión remota está en pausa · Remote connection paused");
+      setFriendlyMessage("CONEXION REMOTA EN PAUSA · REMOTE CONNECTION PAUSED");
     }
   });
 
@@ -534,7 +610,6 @@ async function initialize() {
     }
 
     await document.fonts.ready;
-    Object.keys(journey).forEach(updateJourneyElement);
     updateClock();
     publishState(true);
     window.setTimeout(() => loadingCover.classList.add("is-hidden"), 420);
@@ -554,6 +629,20 @@ async function initialize() {
       }, 900);
     }
 
+    if (parameters.has("upperDemo")) {
+      window.setTimeout(() => {
+        const control = svgMount.querySelector(".hot-panel");
+        if (!control) return;
+        const rect = control.getBoundingClientRect();
+        activateControl(
+          control,
+          { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 },
+          control.dataset.control,
+          CONTROL_NAMES.length,
+        );
+      }, 900);
+    }
+
     if (parameters.has("remoteDemo")) {
       window.setTimeout(() => {
         setInformationPanelOpen(true);
@@ -567,9 +656,6 @@ async function initialize() {
       window.setTimeout(() => {
         setInformationPanelOpen(true);
         setExtremeMode(true);
-        advanceJourney("route");
-        advanceJourney("information");
-        advanceJourney("access");
         createFriendlySequence("DYNAMIC", 4);
       }, 780);
     }
@@ -581,6 +667,5 @@ async function initialize() {
 }
 
 window.setInterval(updateClock, 1000);
-window.setInterval(refreshJourney, 1700);
 initializeRemoteBridge();
 initialize();
