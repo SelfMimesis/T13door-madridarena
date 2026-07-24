@@ -29,48 +29,54 @@ video.addEventListener(
 );
 
 const CONTROL_NAMES = [
-  "NORTE",
-  "ESTE",
-  "SUR",
-  "OESTE",
-  "CONFIRMAR",
-  "VOLVER",
-  "RUTA A",
-  "RUTA B",
-  "PUNTO NORTE",
-  "PUNTO ESTE",
-  "PUNTO SUR",
-  "PUNTO OESTE",
-  "SERVICIO NORTE",
-  "SERVICIO ESTE",
-  "SERVICIO SUR",
-  "SERVICIO OESTE",
-  "ACCESO NORTE",
-  "ACCESO ESTE",
-  "ACCESO SUR",
-  "ACCESO OESTE",
-  "AYUDA NORTE",
-  "AYUDA SUR",
-  "AYUDA OESTE",
+  "NORTH",
+  "EAST",
+  "SOUTH",
+  "WEST",
+  "CONFIRM",
+  "BACK",
+  "ROUTE A",
+  "ROUTE B",
+  "NORTH POINT",
+  "EAST POINT",
+  "SOUTH POINT",
+  "WEST POINT",
+  "NORTH SERVICE",
+  "EAST SERVICE",
+  "SOUTH SERVICE",
+  "WEST SERVICE",
+  "NORTH ACCESS",
+  "EAST ACCESS",
+  "SOUTH ACCESS",
+  "WEST ACCESS",
+  "NORTH HELP",
+  "SOUTH HELP",
+  "WEST HELP",
 ];
 
 const PANEL_NAMES = ["EXPLORE", "CONNECT", "DISCOVER", "CONTINUE"];
 const HUES = [188, 194, 202, 214, 176, 224];
+const FLASH_DIRECTION_CLASSES = [
+  "flash-left-right",
+  "flash-top-bottom",
+  "flash-right-left",
+  "flash-bottom-top",
+];
 
 const MOVING_COMMANDS = [
-  "AVANZA · MOVE FORWARD",
-  "RUTA LISTA · ROUTE READY",
-  "ENTRAR · ENTER",
-  "CONTINUAR · CONTINUE",
-  "SELECCION CONFIRMADA · CONFIRMED",
+  "MOVE FORWARD",
+  "ROUTE READY",
+  "ENTER",
+  "CONTINUE",
+  "SELECTION CONFIRMED",
 ];
 
 const FRIENDLY_DETAILS = [
-  "SIGUE LAS LUCES · FOLLOW THE LIGHTS",
-  "INFORMACION EN DIRECTO · LIVE INFORMATION",
-  "TU RUTA ESTA DISPONIBLE · YOUR ROUTE IS READY",
-  "AYUDA DISPONIBLE · HELP IS AVAILABLE",
-  "PUERTA T13 ABIERTA · GATE T13 OPEN",
+  "FOLLOW THE LIGHTS",
+  "LIVE INFORMATION",
+  "YOUR ROUTE IS READY",
+  "HELP IS AVAILABLE",
+  "GATE T13 OPEN",
 ];
 
 let interactionCount = 0;
@@ -79,6 +85,9 @@ let pulseTimer = 0;
 let impactTimer = 0;
 let pulseFrame = 0;
 let ledReactionTimer = 0;
+let ledBurstTimers = [];
+let softTypingFrame = 0;
+let softTypingTimer = 0;
 const upperPanelTimers = new Map();
 let accessFrame = 0;
 let audioContext;
@@ -92,7 +101,7 @@ let statePublishTimer = 0;
 let remoteBridge;
 
 const clock = () =>
-  new Date().toLocaleTimeString("es-ES", {
+  new Date().toLocaleTimeString("en-GB", {
     hour12: false,
     hour: "2-digit",
     minute: "2-digit",
@@ -140,11 +149,11 @@ function setInformationPanelOpen(open, options = {}) {
   panelState.textContent = panelOpen ? "READY TO HELP" : "PANEL RESTING";
 
   if (announce && changed) {
-    welcomeMessage.textContent = panelOpen ? "ELIGE UNA RUTA · CHOOSE A ROUTE" : "PANEL EN PAUSA · PANEL RESTING";
+    welcomeMessage.textContent = panelOpen ? "CHOOSE A ROUTE" : "PANEL RESTING";
     setFriendlyMessage(
       panelOpen
-        ? "TOCA UN CONTROL ILUMINADO · TOUCH AN ILLUMINATED CONTROL"
-        : "ACTIVA EL PANEL DESDE EL CONTROL REMOTO · USE THE REMOTE CONTROL",
+        ? "TOUCH AN ILLUMINATED CONTROL"
+        : "USE THE REMOTE CONTROL TO ACTIVATE THE PANEL",
     );
   }
 
@@ -170,11 +179,11 @@ function setExtremeMode(enabled, options = {}) {
   video.playbackRate = extremeMode ? 1.22 : 1;
 
   if (announce && changed) {
-    welcomeMessage.textContent = extremeMode ? "MODO DINAMICO · DYNAMIC MODE" : "MODO ESTANDAR · STANDARD MODE";
+    welcomeMessage.textContent = extremeMode ? "DYNAMIC MODE" : "STANDARD MODE";
     setFriendlyMessage(
       extremeMode
-        ? "MAS COLOR Y MOVIMIENTO · MORE COLOUR AND MOTION"
-        : "MOVIMIENTO SUAVE · GENTLE MOTION",
+        ? "MORE COLOUR AND MOTION"
+        : "GENTLE MOTION",
     );
   }
 
@@ -212,34 +221,80 @@ function showAccessPopup(value = {}, options = {}) {
   });
   doorAccessPopup.setAttribute("aria-hidden", "false");
   accessVisible = true;
-  pulseInterface(188);
-  triggerLedReaction(4, 188, "CONFIRMAR");
   accessTimer = window.setTimeout(() => hideAccessPopup(), duration);
   if (publish) publishState();
 }
 
 function createFriendlySequence(label, index) {
-  welcomeMessage.textContent = `${label} · ${MOVING_COMMANDS[index % MOVING_COMMANDS.length]}`;
+  panelState.textContent = "READY TO HELP";
+  welcomeMessage.textContent = `${label} // ${MOVING_COMMANDS[index % MOVING_COMMANDS.length]}`;
   welcomeMessage.classList.remove("is-updating");
   void welcomeMessage.offsetWidth;
   welcomeMessage.classList.add("is-updating");
-  setFriendlyMessage(`${label} · ${FRIENDLY_DETAILS[index % FRIENDLY_DETAILS.length]}`);
+  setFriendlyMessage(`${label} // ${FRIENDLY_DETAILS[index % FRIENDLY_DETAILS.length]}`);
 }
 
-function createLedParticleBurst(hue, reverse = false) {
-  const particleCount = extremeMode ? 22 : 14;
+function stopSoftTyping() {
+  window.cancelAnimationFrame(softTypingFrame);
+  window.clearTimeout(softTypingTimer);
+  softTypingFrame = 0;
+  softTypingTimer = 0;
+  informationPanel.classList.remove("is-soft-typing");
+}
+
+function typeSoftCommand(label, index, hue) {
+  stopSoftTyping();
+  const command = `> ${label} // ${MOVING_COMMANDS[index % MOVING_COMMANDS.length]}`;
+  const characterDelay = extremeMode ? 18 : 27;
+  let startedAt = 0;
+  let visibleCharacters = 0;
+
+  informationPanel.style.setProperty("--reaction-hue", hue);
+  informationPanel.classList.add("is-soft-typing");
+  welcomeMessage.classList.remove("is-updating");
+  welcomeMessage.textContent = "";
+  panelState.textContent = "READING INPUT";
+  setFriendlyMessage(`KEY INPUT // ${label}`);
+
+  const writeNextCharacters = (timestamp) => {
+    startedAt ||= timestamp;
+    const nextLength = Math.min(command.length, Math.floor((timestamp - startedAt) / characterDelay) + 1);
+    if (nextLength !== visibleCharacters) {
+      visibleCharacters = nextLength;
+      welcomeMessage.textContent = command.slice(0, visibleCharacters);
+    }
+
+    if (visibleCharacters < command.length) {
+      softTypingFrame = window.requestAnimationFrame(writeNextCharacters);
+      return;
+    }
+
+    softTypingFrame = 0;
+    setFriendlyMessage(`${label} // ${FRIENDLY_DETAILS[index % FRIENDLY_DETAILS.length]}`);
+    panelState.textContent = "INPUT ACCEPTED";
+    softTypingTimer = window.setTimeout(() => {
+      informationPanel.classList.remove("is-soft-typing");
+      panelState.textContent = panelOpen ? "READY TO HELP" : "PANEL RESTING";
+    }, 720);
+  };
+
+  softTypingFrame = window.requestAnimationFrame(writeNextCharacters);
+}
+
+function createLedParticleBurst(hue, direction, particleCount = extremeMode ? 14 : 9) {
+  const vertical = direction === "flash-top-bottom" || direction === "flash-bottom-top";
+  const reverse = direction === "flash-right-left" || direction === "flash-bottom-top";
 
   for (let index = 0; index < particleCount; index += 1) {
     const particle = document.createElement("span");
-    const fromLeft = (index % 2 === 0) !== reverse;
     const distance = 7 + Math.random() * (extremeMode ? 30 : 22);
-    const verticalDrift = -2.2 + Math.random() * 4.4;
+    const crossDrift = -2.2 + Math.random() * 4.4;
     particle.className = "led-particle";
-    particle.style.left = fromLeft ? "6.2%" : "93.8%";
-    particle.style.top = `${34 + Math.random() * 34}%`;
+    particle.style.left = vertical ? `${18 + Math.random() * 64}%` : reverse ? "93.8%" : "6.2%";
+    particle.style.top = vertical ? (reverse ? "93.8%" : "6.2%") : `${34 + Math.random() * 34}%`;
     particle.style.setProperty("--particle-hue", hue);
-    particle.style.setProperty("--particle-dx", `${fromLeft ? distance : -distance}cqw`);
-    particle.style.setProperty("--particle-dy", `${verticalDrift.toFixed(2)}cqw`);
+    particle.style.setProperty("--particle-dx", `${(vertical ? crossDrift : reverse ? -distance : distance).toFixed(2)}cqw`);
+    particle.style.setProperty("--particle-dy", `${(vertical ? (reverse ? -distance : distance) : crossDrift).toFixed(2)}cqw`);
     particle.style.setProperty("--particle-delay", `${index * 18}ms`);
     particle.style.setProperty("--particle-size", `${(0.11 + Math.random() * 0.18).toFixed(2)}cqw`);
     ledParticleLayer.append(particle);
@@ -252,18 +307,40 @@ function createLedParticleBurst(hue, reverse = false) {
   }
 }
 
-function triggerLedReaction(index, hue, label = "") {
-  const reverse = /OESTE|WEST|VOLVER|BACK/i.test(label) || index % 8 === 3;
+function triggerLedReaction(panelIndex, hue) {
+  const direction = FLASH_DIRECTION_CLASSES[panelIndex % FLASH_DIRECTION_CLASSES.length];
+  const directions = FLASH_DIRECTION_CLASSES.map(
+    (_, offset) => FLASH_DIRECTION_CLASSES[(panelIndex + offset) % FLASH_DIRECTION_CLASSES.length],
+  );
   window.clearTimeout(ledReactionTimer);
-  informationPanel.classList.remove("is-reacting", "is-reverse");
+  ledBurstTimers.forEach((timer) => window.clearTimeout(timer));
+  informationPanel.classList.remove("is-reacting", ...FLASH_DIRECTION_CLASSES);
   void informationPanel.offsetWidth;
   informationPanel.style.setProperty("--reaction-hue", hue);
-  informationPanel.classList.toggle("is-reverse", reverse);
+  informationPanel.classList.add(direction);
   informationPanel.classList.add("is-reacting");
-  createLedParticleBurst(hue, reverse);
+  ledBurstTimers = directions.map((particleDirection, order) =>
+    window.setTimeout(
+      () => createLedParticleBurst((hue + order * 9) % 360, particleDirection),
+      order * 90,
+    ),
+  );
   ledReactionTimer = window.setTimeout(() => {
-    informationPanel.classList.remove("is-reacting", "is-reverse");
-  }, extremeMode ? 1280 : 980);
+    informationPanel.classList.remove("is-reacting", ...FLASH_DIRECTION_CLASSES);
+    ledBurstTimers = [];
+  }, extremeMode ? 1780 : 1480);
+}
+
+function stopFlashReaction() {
+  window.cancelAnimationFrame(pulseFrame);
+  window.clearTimeout(pulseTimer);
+  window.clearTimeout(impactTimer);
+  window.clearTimeout(ledReactionTimer);
+  ledBurstTimers.forEach((timer) => window.clearTimeout(timer));
+  ledBurstTimers = [];
+  informationPanel.classList.remove("is-pulsing", "is-reacting", ...FLASH_DIRECTION_CLASSES);
+  stage.classList.remove("is-impacting");
+  ledParticleLayer.replaceChildren();
 }
 
 function createRipple(clientX, clientY, hue) {
@@ -357,35 +434,46 @@ function animateUpperPanel(control, hue) {
   const timer = window.setTimeout(() => {
     panelVisuals.forEach((element) => element.classList.remove("is-upper-active"));
     upperPanelTimers.delete(panelIndex);
-  }, extremeMode ? 1180 : 880);
+  }, extremeMode ? 1500 : 1180);
   upperPanelTimers.set(panelIndex, timer);
 }
 
 function activateControl(control, event, label, index) {
   const hue = HUES[index % HUES.length];
+  const upperPanelIndex = Number(control.dataset.upperPanel);
+  const isUpperPanel = Number.isInteger(upperPanelIndex);
   interactionCount += 1;
   setInformationPanelOpen(true);
-  pulseInterface(hue);
-  triggerLedReaction(index, hue, label);
-  createFriendlySequence(label, index);
   playFriendlyChime(index, hue);
   video.play().catch(() => {});
 
-  const rect = control.getBoundingClientRect();
-  const clientX = event?.clientX || rect.left + rect.width / 2;
-  const clientY = event?.clientY || rect.top + rect.height / 2;
-  createKeyAura(control, hue);
-  createRipple(clientX, clientY, hue);
-  if (extremeMode) {
-    createRipple(clientX + rect.width * 0.08, clientY - rect.height * 0.06, (hue + 28) % 360);
+  if (isUpperPanel) {
+    stopSoftTyping();
+    pulseInterface(hue);
+    triggerLedReaction(upperPanelIndex, hue);
+    createFriendlySequence(label, index);
+
+    const rect = control.getBoundingClientRect();
+    const clientX = event?.clientX || rect.left + rect.width / 2;
+    const clientY = event?.clientY || rect.top + rect.height / 2;
+    createKeyAura(control, hue);
+    createRipple(clientX, clientY, hue);
+    if (extremeMode) {
+      createRipple(clientX + rect.width * 0.08, clientY - rect.height * 0.06, (hue + 28) % 360);
+    }
+
+    control.classList.add("is-active");
+    animateUpperPanel(control, hue);
+    window.setTimeout(() => control.classList.remove("is-active"), 1180);
+    return;
   }
 
-  control.classList.add("is-active");
-  animateUpperPanel(control, hue);
-  window.setTimeout(
-    () => control.classList.remove("is-active"),
-    control.classList.contains("hot-panel") ? 880 : 360,
-  );
+  stopFlashReaction();
+  typeSoftCommand(label, index, hue);
+  control.classList.remove("is-soft-active");
+  void control.getBBox();
+  control.classList.add("is-soft-active");
+  window.setTimeout(() => control.classList.remove("is-soft-active"), 520);
 }
 
 function configureControl(control, label, index) {
@@ -470,7 +558,7 @@ async function mountSvgControls() {
   svg.removeAttribute("width");
   svg.removeAttribute("height");
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-  svg.setAttribute("aria-label", "Botonera vectorial");
+  svg.setAttribute("aria-label", "Vector control panel");
 
   auraGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
   auraGroup.id = "KEY_AURAS";
@@ -479,7 +567,7 @@ async function mountSvgControls() {
 
   const controls = Array.from(svg.querySelectorAll("#BUTTONS path"));
   controls.forEach((control, index) => {
-    configureControl(control, CONTROL_NAMES[index] ?? `OPCIÓN ${index + 1}`, index);
+    configureControl(control, CONTROL_NAMES[index] ?? `OPTION ${index + 1}`, index);
   });
 
   addLargePanelHitAreas(svg);
@@ -542,12 +630,12 @@ function initializeRemoteBridge() {
   remoteBridge.addEventListener("status", (event) => {
     const { status } = event.detail;
     if (status === "connected") {
-      setFriendlyMessage("CONTROL REMOTO CONECTADO · REMOTE CONTROL CONNECTED");
+      setFriendlyMessage("REMOTE CONTROL CONNECTED");
       publishState(true);
     } else if (status === "local") {
       publishState(true);
     } else if (status === "error") {
-      setFriendlyMessage("CONEXION REMOTA EN PAUSA · REMOTE CONNECTION PAUSED");
+      setFriendlyMessage("REMOTE CONNECTION PAUSED");
     }
   });
 
@@ -598,9 +686,9 @@ function initializeRemoteBridge() {
 
 async function initialize() {
   try {
-    loadingLabel.textContent = "PREPARANDO CONTROLES · PREPARING CONTROLS";
+    loadingLabel.textContent = "PREPARING CONTROLS";
     const controlCount = await mountSvgControls();
-    loadingLabel.textContent = `${controlCount} CONTROLES LISTOS · CONTROLS READY`;
+    loadingLabel.textContent = `${controlCount} CONTROLS READY`;
 
     if (video.readyState < 2) {
       await new Promise((resolve) => {
@@ -631,14 +719,15 @@ async function initialize() {
 
     if (parameters.has("upperDemo")) {
       window.setTimeout(() => {
-        const control = svgMount.querySelector(".hot-panel");
+        const requestedIndex = Math.max(0, Math.min(3, Number(parameters.get("upperDemo")) || 0));
+        const control = svgMount.querySelectorAll(".hot-panel")[requestedIndex];
         if (!control) return;
         const rect = control.getBoundingClientRect();
         activateControl(
           control,
           { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 },
           control.dataset.control,
-          CONTROL_NAMES.length,
+          CONTROL_NAMES.length + requestedIndex,
         );
       }, 900);
     }
@@ -660,7 +749,7 @@ async function initialize() {
       }, 780);
     }
   } catch (error) {
-    loadingLabel.textContent = "EXPERIENCIA DISPONIBLE CON FUNCIONES LIMITADAS";
+    loadingLabel.textContent = "EXPERIENCE AVAILABLE WITH LIMITED FEATURES";
     console.error(error);
     window.setTimeout(() => loadingCover.classList.add("is-hidden"), 1800);
   }

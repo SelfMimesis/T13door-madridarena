@@ -1,47 +1,47 @@
 # TRH T13 · Madrid Arena
 
-Experiencia táctil construida a resolución maestra `2160 × 1440` (3:2) para la puerta T13 de Madrid Arena.
+Touch experience built at a native `2160 × 1440` (3:2) resolution for Gate T13 at Madrid Arena.
 
-La pantalla combina el nuevo vídeo y la botonera SVG con una ventana de vídeo abierta. Sobre ella se muestran comandos bilingües de gran formato en Automatron y pictogramas LED que reaccionan a cada pulsación con dirección, color, barridos y partículas, sin barras de progreso. Los cuatro botones superiores animan contorno, icono y rótulo; la pantalla de carga también utiliza Automatron.
+The display combines the new video and SVG controls with an open video window. Large Automatron commands sit above the video alongside animated LED pictograms. The four large upper panels trigger directional flashes, while the lower keys use a gentle code-typing response without flashes or progress bars. The loading screen also uses Automatron.
 
-## Páginas
+## Pages
 
-- `index.html`: experiencia principal con vídeo, controles táctiles y panel informativo.
-- `controller.html`: controlador remoto responsive.
+- `index.html`: main experience with video, touch controls, and information panel.
+- `controller.html`: responsive remote controller.
 
-## Arranque local
+## Local start
 
-1. Ejecuta `npm start`.
-2. Abre `http://127.0.0.1:4173/` para la pantalla.
-3. Abre `http://127.0.0.1:4173/controller.html` para el controlador.
+1. Run `npm start`.
+2. Open `http://127.0.0.1:4173/` for the display.
+3. Open `http://127.0.0.1:4173/controller.html` for the controller.
 
-Si ambas páginas están abiertas en el mismo navegador y origen, pueden probarse sin backend mediante `BroadcastChannel`. Deja vacío el campo WebSocket del controlador.
+If both pages are open in the same browser and origin, they can be tested without a backend through `BroadcastChannel`. Leave the controller WebSocket field empty.
 
-Para abrir la pantalla en modo instalación, haz doble clic en `START_KIOSK.bat`.
+To open the display in installation mode, double-click `START_KIOSK.bat`.
 
-## Recursos visuales
+## Visual assets
 
-- vídeo H.264 a `2160 × 1440`, 24 fps y `10,041667 s`;
-- formato `yuv420p` y cabecera MP4 adelantada (`faststart`);
-- tamaño optimizado de aproximadamente 7 MB;
-- SVG táctil nativo con `viewBox="0 0 2160 1440"`.
+- H.264 video at `2160 × 1440`, 24 fps, and `10.041667 s`;
+- `yuv420p` format with an optimized MP4 header (`faststart`);
+- optimized file size of approximately 7 MB;
+- native touch SVG with `viewBox="0 0 2160 1440"`.
 
-El vídeo se sirve desde `assets/station-gate-masterloop.mp4`, también al publicar el proyecto con GitHub Pages.
+The video is served from `assets/station-gate-masterloop.mp4`, including GitHub Pages deployments.
 
-## Control remoto
+## Remote control
 
-El controlador permite:
+The controller can:
 
-- mostrar o dejar en reposo el panel de bienvenida;
-- ajustar el brillo entre 0 y 100;
-- mostrar el aviso `ACCESS TO THE DOOR`;
-- activar o desactivar el modo visual dinámico;
-- sincronizar el estado de la pantalla.
+- wake or rest the welcome panel;
+- adjust brightness from 0 to 100;
+- show the `ACCESS TO THE DOOR` notice;
+- enable or disable dynamic visual mode;
+- synchronize the display state.
 
-La sala predeterminada es `t13-gate-03`. Consulta `WEBSOCKET_PROTOCOL.md` para el formato de mensajes.
+The default room is `t13-gate-03`. See `WEBSOCKET_PROTOCOL.md` for the message format.
 
-El blueprint `render.yaml` define el servicio `t13door-madridarena`; la configuración remota usa `wss://t13door-madridarena.onrender.com/ws`.
+The `render.yaml` blueprint defines the `t13door-madridarena` service; the remote configuration uses `wss://t13door-madridarena.onrender.com/ws`.
 
-## Pantalla completa
+## Fullscreen
 
-La zona invisible de la esquina superior derecha activa Fullscreen. El Fullscreen API siempre permite mecanismos de salida por seguridad; para una instalación cerrada utiliza el lanzador kiosco y configura Windows como dispositivo kiosco.
+The invisible area in the top-right corner activates fullscreen. The Fullscreen API always provides an exit mechanism for safety. For a closed installation, use the kiosk launcher and configure Windows as a kiosk device.

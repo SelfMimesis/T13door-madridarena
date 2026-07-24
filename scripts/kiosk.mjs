@@ -14,7 +14,7 @@ const chromeCandidates = [
 
 const browserPath = chromeCandidates.find(existsSync);
 if (!browserPath) {
-  throw new Error("No se encontró Chrome o Edge para iniciar el modo kiosco.");
+  throw new Error("Chrome or Edge was not found. Kiosk mode cannot start.");
 }
 
 if (process.argv.includes("--check")) {
@@ -36,7 +36,7 @@ function waitForServer(attempt = 0) {
   }).on("error", () => {
     if (attempt > 50) {
       server.kill();
-      throw new Error("El servidor local no respondió.");
+      throw new Error("The local server did not respond.");
     }
     setTimeout(() => waitForServer(attempt + 1), 100);
   });

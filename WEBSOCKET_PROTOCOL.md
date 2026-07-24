@@ -1,17 +1,17 @@
 # TRH Connect WebSocket Protocol
 
-El frontend implementa un bus de mensajes inspirado en el modelo Send/Receive de ProtoPie Connect: cada interacción tiene un nombre de mensaje y un valor opcional.
+The frontend implements a message bus inspired by the ProtoPie Connect Send/Receive model. Each interaction has a message name and an optional value.
 
-## Conexión
+## Connection
 
 ```text
-wss://mi-backend.onrender.com/ws?room=t13-gate-03&role=controller&client=controller-a1b2c3d4
-wss://mi-backend.onrender.com/ws?room=t13-gate-03&role=display&client=display-e5f6g7h8
+wss://my-backend.onrender.com/ws?room=t13-gate-03&role=controller&client=controller-a1b2c3d4
+wss://my-backend.onrender.com/ws?room=t13-gate-03&role=display&client=display-e5f6g7h8
 ```
 
-En producción se debe usar `wss://`. El backend de Render debe escuchar HTTP y WebSocket en el mismo puerto público, enlazado a `0.0.0.0` y al valor de `PORT`.
+Production must use `wss://`. The Render backend must listen for HTTP and WebSocket traffic on the same public port, bound to `0.0.0.0` and the `PORT` value.
 
-## Sobre JSON
+## JSON envelope
 
 ```json
 {
@@ -31,28 +31,28 @@ En producción se debe usar `wss://`. El backend de Render debe escuchar HTTP y 
 }
 ```
 
-El backend debe:
+The backend must:
 
-1. Leer `room` de la query o del sobre.
-2. Retransmitir el sobre sin modificarlo a los demás clientes de esa sala.
-3. No devolver el mensaje al mismo socket, aunque el frontend también descarta ecos por `id` y `sender`.
-4. Aceptar `client.ping` y responder `client.pong`, o utilizar frames WebSocket ping/pong.
+1. Read `room` from the query or envelope.
+2. Relay the envelope unchanged to the other clients in that room.
+3. Never return the message to the same socket, although the frontend also discards echoes by `id` and `sender`.
+4. Accept `client.ping` and reply with `client.pong`, or use WebSocket ping/pong frames.
 
-## Mensajes controller → display
+## Controller to display messages
 
-| `message` | `value` | Resultado |
+| `message` | `value` | Result |
 | --- | --- | --- |
-| `panel.open` | `{ "open": true }` | Muestra el panel informativo |
-| `panel.close` | `{ "open": false }` | Deja el panel informativo en reposo |
-| `panel.set` | boolean u objeto | Establece la visibilidad |
-| `display.brightness` | `{ "level": 0..100 }` | Ajusta el brillo |
-| `door.access` | `{ "visible": true, "title": "...", "duration": 4600 }` | Muestra el popup |
-| `door.access.hide` | `null` | Oculta el popup |
-| `extreme.set` | `{ "enabled": true/false }` | Establece modo extremo |
-| `extreme.toggle` | `null` | Invierte modo extremo |
-| `state.request` | objeto opcional | Solicita el estado actual |
+| `panel.open` | `{ "open": true }` | Shows the information panel |
+| `panel.close` | `{ "open": false }` | Rests the information panel |
+| `panel.set` | boolean or object | Sets panel visibility |
+| `display.brightness` | `{ "level": 0..100 }` | Adjusts brightness |
+| `door.access` | `{ "visible": true, "title": "...", "duration": 4600 }` | Shows the popup |
+| `door.access.hide` | `null` | Hides the popup |
+| `extreme.set` | `{ "enabled": true/false }` | Sets extreme mode |
+| `extreme.toggle` | `null` | Toggles extreme mode |
+| `state.request` | optional object | Requests the current state |
 
-## Mensajes display → controller
+## Display to controller messages
 
 ```json
 {
@@ -69,27 +69,27 @@ El backend debe:
 }
 ```
 
-## Compatibilidad mínima
+## Minimum compatibility
 
-`remote-bridge.js` también acepta objetos simplificados:
+`remote-bridge.js` also accepts simplified objects:
 
 ```json
 { "message": "panel.open", "value": true }
 ```
 
-También acepta `{ "command": "panel.open" }` y servidores que envuelvan el mensaje como `{ "data": { "message": "...", "value": ... } }`.
+It also accepts `{ "command": "panel.open" }` and servers that wrap a message as `{ "data": { "message": "...", "value": ... } }`.
 
-## Reconexión
+## Reconnection
 
-Los clientes implementan:
+Clients implement:
 
-- reconexión exponencial con jitter, desde 700 ms hasta 12 s;
-- keepalive de aplicación cada 20 s;
-- deduplicación de mensajes durante 120 s;
-- fallback local con `BroadcastChannel` para pruebas entre pestañas.
+- exponential reconnection with jitter, from 700 ms to 12 s;
+- application keepalive every 20 s;
+- message deduplication for 120 s;
+- local `BroadcastChannel` fallback for tests between browser tabs.
 
-## Seguridad
+## Security
 
-- No guardes secretos en `remote-config.js`, query strings ni `localStorage`.
-- Valida en el backend tamaños, salas, orígenes permitidos y nombres de mensajes.
-- Si necesitas autenticar, utiliza una sesión o un token de corta duración emitido por el backend.
+- Do not store secrets in `remote-config.js`, query strings, or `localStorage`.
+- Validate message sizes, rooms, allowed origins, and message names in the backend.
+- If authentication is required, use a session or a short-lived token issued by the backend.

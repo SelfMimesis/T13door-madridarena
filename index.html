@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main id="stage" class="stage" aria-label="Punto de información TRH Madrid Arena">
+    <main id="stage" class="stage" aria-label="TRH Madrid Arena information point">
       <video
         id="background-video"
         class="background-video"
@@ -26,9 +26,14 @@
       <div id="brightness-overlay" class="brightness-overlay" aria-hidden="true"></div>
       <div class="extreme-atmosphere" aria-hidden="true"></div>
 
-      <section id="information-panel" class="info-panel is-awake" aria-label="Información para visitantes" aria-live="polite">
+      <section id="information-panel" class="info-panel is-awake" aria-label="Visitor information" aria-live="polite">
         <div class="video-window-glass" aria-hidden="true"></div>
-        <span class="reactive-scan" aria-hidden="true"></span>
+        <div class="reactive-flash-layer" aria-hidden="true">
+          <span class="reactive-scan reactive-scan--left-right"></span>
+          <span class="reactive-scan reactive-scan--top-bottom"></span>
+          <span class="reactive-scan reactive-scan--right-left"></span>
+          <span class="reactive-scan reactive-scan--bottom-top"></span>
+        </div>
         <div id="led-particle-layer" class="led-particle-layer" aria-hidden="true"></div>
 
         <header class="info-panel-header">
@@ -50,10 +55,10 @@
           </svg>
 
           <div class="command-copy">
-            <span class="command-kicker">BIENVENIDO · WELCOME</span>
-            <strong id="welcome-message">ELIGE UNA RUTA · CHOOSE A ROUTE</strong>
+            <span class="command-kicker">WELCOME</span>
+            <strong id="welcome-message">CHOOSE A ROUTE</strong>
             <div id="message-feed" class="message-feed">
-              <p>TOCA UN CONTROL ILUMINADO · TOUCH AN ILLUMINATED CONTROL</p>
+              <p>TOUCH AN ILLUMINATED CONTROL</p>
             </div>
           </div>
 
@@ -66,21 +71,21 @@
 
         <div class="command-marquee" aria-hidden="true">
           <div class="command-marquee-track">
-            <span>NORTE · NORTH</span><i></i>
-            <span>ENTRAR · ENTER</span><i></i>
-            <span>CONECTAR · CONNECT</span><i></i>
-            <span>DESCUBRIR · DISCOVER</span><i></i>
-            <span>CONTINUAR · CONTINUE</span><i></i>
-            <span>NORTE · NORTH</span><i></i>
-            <span>ENTRAR · ENTER</span><i></i>
-            <span>CONECTAR · CONNECT</span><i></i>
-            <span>DESCUBRIR · DISCOVER</span><i></i>
-            <span>CONTINUAR · CONTINUE</span><i></i>
+            <span>NORTH</span><i></i>
+            <span>ENTER</span><i></i>
+            <span>CONNECT</span><i></i>
+            <span>DISCOVER</span><i></i>
+            <span>CONTINUE</span><i></i>
+            <span>NORTH</span><i></i>
+            <span>ENTER</span><i></i>
+            <span>CONNECT</span><i></i>
+            <span>DISCOVER</span><i></i>
+            <span>CONTINUE</span><i></i>
           </div>
         </div>
       </section>
 
-      <div id="svg-mount" class="svg-mount" aria-label="Controles táctiles"></div>
+      <div id="svg-mount" class="svg-mount" aria-label="Touch controls"></div>
       <div id="effects-layer" class="effects-layer" aria-hidden="true"></div>
 
       <section id="door-access-popup" class="door-access-popup" role="status" aria-hidden="true">
@@ -101,12 +106,12 @@
         id="fullscreen-zone"
         class="fullscreen-zone"
         type="button"
-        aria-label="Activar pantalla completa"
+        aria-label="Enter fullscreen"
         title=""
       ></button>
 
       <div id="fullscreen-recovery" class="fullscreen-recovery" role="status">
-        Toca la esquina superior derecha para reactivar pantalla completa
+        Touch the top-right corner to restore fullscreen
       </div>
 
       <div id="loading-cover" class="loading-cover" aria-live="polite">
@@ -119,11 +124,11 @@
         />
         <strong class="loading-title">STATION GATE T13</strong>
         <div class="loading-track"><span></span></div>
-        <span id="loading-label" class="loading-label">PREPARANDO LA EXPERIENCIA · PREPARING EXPERIENCE</span>
+        <span id="loading-label" class="loading-label">PREPARING EXPERIENCE</span>
       </div>
     </main>
 
-    <noscript>Esta interfaz necesita JavaScript para funcionar.</noscript>
+    <noscript>This interface requires JavaScript.</noscript>
     <script type="module" src="./app.js"></script>
   </body>
 </html>
