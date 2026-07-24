@@ -281,7 +281,7 @@ function typeSoftCommand(label, index, hue) {
   softTypingFrame = window.requestAnimationFrame(writeNextCharacters);
 }
 
-function createLedParticleBurst(hue, direction, particleCount = extremeMode ? 14 : 9) {
+function createLedParticleBurst(hue, direction, particleCount = extremeMode ? 7 : 4) {
   const vertical = direction === "flash-top-bottom" || direction === "flash-bottom-top";
   const reverse = direction === "flash-right-left" || direction === "flash-bottom-top";
 
@@ -321,14 +321,14 @@ function triggerLedReaction(panelIndex, hue) {
   informationPanel.classList.add("is-reacting");
   ledBurstTimers = directions.map((particleDirection, order) =>
     window.setTimeout(
-      () => createLedParticleBurst((hue + order * 9) % 360, particleDirection),
-      order * 90,
+      () => createLedParticleBurst((hue + order * 4) % 360, particleDirection),
+      order * 120,
     ),
   );
   ledReactionTimer = window.setTimeout(() => {
     informationPanel.classList.remove("is-reacting", ...FLASH_DIRECTION_CLASSES);
     ledBurstTimers = [];
-  }, extremeMode ? 1780 : 1480);
+  }, extremeMode ? 1560 : 1280);
 }
 
 function stopFlashReaction() {
@@ -434,7 +434,7 @@ function animateUpperPanel(control, hue) {
   const timer = window.setTimeout(() => {
     panelVisuals.forEach((element) => element.classList.remove("is-upper-active"));
     upperPanelTimers.delete(panelIndex);
-  }, extremeMode ? 1500 : 1180);
+  }, extremeMode ? 1180 : 880);
   upperPanelTimers.set(panelIndex, timer);
 }
 
@@ -464,7 +464,7 @@ function activateControl(control, event, label, index) {
 
     control.classList.add("is-active");
     animateUpperPanel(control, hue);
-    window.setTimeout(() => control.classList.remove("is-active"), 1180);
+    window.setTimeout(() => control.classList.remove("is-active"), 880);
     return;
   }
 

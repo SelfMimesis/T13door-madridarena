@@ -184,7 +184,7 @@ button {
   position: absolute;
   inset: 6% 4%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, hsla(var(--reaction-hue) 100% 78% / 0.28), transparent 68%);
+  background: radial-gradient(ellipse, hsla(var(--reaction-hue) 100% 78% / 0.14), transparent 68%);
   opacity: 0;
   transform: scale(0.72);
 }
@@ -196,8 +196,8 @@ button {
   mix-blend-mode: screen;
   filter:
     blur(0.035cqw)
-    drop-shadow(0 0 0.72cqw var(--reaction-color))
-    drop-shadow(0 0 1.1cqw hsla(var(--reaction-hue) 100% 68% / 0.48));
+    drop-shadow(0 0 0.42cqw var(--reaction-color))
+    drop-shadow(0 0 0.78cqw hsla(var(--reaction-hue) 100% 68% / 0.28));
 }
 
 .reactive-scan--left-right,
@@ -207,7 +207,7 @@ button {
   left: -24%;
   width: 18%;
   background:
-    linear-gradient(90deg, transparent, hsla(var(--reaction-hue) 100% 80% / 0.52), rgba(255, 255, 255, 0.94), transparent);
+    linear-gradient(90deg, transparent, hsla(var(--reaction-hue) 100% 80% / 0.27), rgba(255, 255, 255, 0.62), transparent);
   transform: skewX(-18deg);
 }
 
@@ -218,7 +218,7 @@ button {
   width: 86%;
   height: 48%;
   background:
-    linear-gradient(180deg, transparent, hsla(var(--reaction-hue) 100% 80% / 0.5), rgba(255, 255, 255, 0.92), transparent);
+    linear-gradient(180deg, transparent, hsla(var(--reaction-hue) 100% 80% / 0.25), rgba(255, 255, 255, 0.58), transparent);
   transform: skewY(-7deg);
 }
 
@@ -279,50 +279,50 @@ button {
 
 .info-panel.flash-left-right {
   --flash-lr-delay: 0ms;
-  --flash-tb-delay: 90ms;
-  --flash-rl-delay: 180ms;
-  --flash-bt-delay: 270ms;
+  --flash-tb-delay: 120ms;
+  --flash-rl-delay: 240ms;
+  --flash-bt-delay: 360ms;
 }
 
 .info-panel.flash-top-bottom {
   --flash-tb-delay: 0ms;
-  --flash-rl-delay: 90ms;
-  --flash-bt-delay: 180ms;
-  --flash-lr-delay: 270ms;
+  --flash-rl-delay: 120ms;
+  --flash-bt-delay: 240ms;
+  --flash-lr-delay: 360ms;
 }
 
 .info-panel.flash-right-left {
   --flash-rl-delay: 0ms;
-  --flash-bt-delay: 90ms;
-  --flash-lr-delay: 180ms;
-  --flash-tb-delay: 270ms;
+  --flash-bt-delay: 120ms;
+  --flash-lr-delay: 240ms;
+  --flash-tb-delay: 360ms;
 }
 
 .info-panel.flash-bottom-top {
   --flash-bt-delay: 0ms;
-  --flash-lr-delay: 90ms;
-  --flash-tb-delay: 180ms;
-  --flash-rl-delay: 270ms;
+  --flash-lr-delay: 120ms;
+  --flash-tb-delay: 240ms;
+  --flash-rl-delay: 360ms;
 }
 
 .info-panel.is-reacting .reactive-flash-layer::after {
-  animation: multidirectional-flash-bloom 1.42s ease-out both;
+  animation: multidirectional-flash-bloom 1.18s ease-out both;
 }
 
 .info-panel.is-reacting .reactive-scan--left-right {
-  animation: reactive-scan-forward 920ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-lr-delay, 0ms) both;
+  animation: reactive-scan-forward 820ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-lr-delay, 0ms) both;
 }
 
 .info-panel.is-reacting .reactive-scan--top-bottom {
-  animation: reactive-scan-top-bottom 920ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-tb-delay, 90ms) both;
+  animation: reactive-scan-top-bottom 820ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-tb-delay, 120ms) both;
 }
 
 .info-panel.is-reacting .reactive-scan--right-left {
-  animation: reactive-scan-reverse 920ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-rl-delay, 180ms) both;
+  animation: reactive-scan-reverse 820ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-rl-delay, 240ms) both;
 }
 
 .info-panel.is-reacting .reactive-scan--bottom-top {
-  animation: reactive-scan-bottom-top 920ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-bt-delay, 270ms) both;
+  animation: reactive-scan-bottom-top 820ms cubic-bezier(0.12, 0.72, 0.18, 1) var(--flash-bt-delay, 360ms) both;
 }
 
 .info-panel.is-reacting .info-panel-header {
@@ -748,20 +748,20 @@ button {
 }
 
 .svg-mount .hot-panel.is-active {
-  fill: hsla(var(--button-hue) 100% 72% / 0.34) !important;
+  fill: hsla(var(--button-hue) 100% 72% / 0.2) !important;
   stroke: hsl(var(--button-hue) 100% 88%) !important;
-  stroke-width: 3.5;
-  animation: upper-panel-touch 1180ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
+  stroke-width: 3;
+  animation: upper-panel-touch 880ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
 }
 
 .svg-mount .upper-panel-outline.is-upper-active {
   stroke: hsl(var(--button-hue) 100% 88%) !important;
-  stroke-width: 3.5;
-  animation: upper-panel-outline-touch 1180ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
+  stroke-width: 3;
+  animation: upper-panel-outline-touch 880ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
 }
 
 .svg-mount .upper-panel-copy.is-upper-active {
-  animation: upper-panel-copy-touch 1180ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
+  animation: upper-panel-copy-touch 880ms cubic-bezier(0.12, 0.76, 0.18, 1) both;
 }
 
 .stage.extreme-mode .svg-mount #BUTTONS path:hover,
@@ -1134,34 +1134,21 @@ button {
     stroke-dashoffset: 0;
     transform: scale(0.965);
   }
-  20% {
+  34% {
     opacity: 1;
-    stroke-dashoffset: -46;
+    stroke-dashoffset: -76;
     transform: scale(1.018);
     filter:
-      brightness(2.5)
-      drop-shadow(0 0 0.54cqw hsl(var(--button-hue) 100% 82%))
-      drop-shadow(0 0 1.15cqw hsla(var(--button-hue) 100% 60% / 0.82));
+      brightness(1.68)
+      drop-shadow(0 0 0.38cqw hsl(var(--button-hue) 100% 72%))
+      drop-shadow(0 0 0.78cqw hsla(var(--button-hue) 100% 60% / 0.56));
   }
-  38% {
-    filter: brightness(1.08);
-    transform: scale(0.988);
-  }
-  56% {
-    opacity: 1;
-    stroke-dashoffset: -108;
-    transform: scale(1.01);
-    filter:
-      brightness(2.08)
-      drop-shadow(0 0 0.46cqw hsl(var(--button-hue) 100% 78%))
-      drop-shadow(0 0 0.95cqw hsla(var(--button-hue) 100% 62% / 0.7));
-  }
-  74% {
+  68% {
     transform: scale(0.992);
   }
   100% {
     opacity: 0.56;
-    stroke-dashoffset: -172;
+    stroke-dashoffset: -140;
     transform: scale(1);
   }
 }
@@ -1240,14 +1227,14 @@ button {
     opacity: 1;
   }
   34% {
-    opacity: 0.48;
+    opacity: 0.68;
     filter:
-      brightness(2.15)
-      drop-shadow(0 0 0.62cqw var(--reaction-color));
+      brightness(1.48)
+      drop-shadow(0 0 0.4cqw var(--reaction-color));
   }
   62% {
     opacity: 1;
-    filter: brightness(1.35);
+    filter: brightness(1.16);
   }
 }
 
@@ -1258,12 +1245,12 @@ button {
   }
   32% {
     filter:
-      brightness(1.55)
-      saturate(1.55)
-      hue-rotate(8deg);
+      brightness(1.28)
+      saturate(1.22)
+      hue-rotate(4deg);
   }
   58% {
-    filter: brightness(0.92) saturate(1.3);
+    filter: brightness(0.96) saturate(1.12);
   }
 }
 
@@ -1333,20 +1320,12 @@ button {
     transform: scale(0.72);
   }
   16% {
-    opacity: 0.78;
-    transform: scale(1.06);
-  }
-  34% {
-    opacity: 0.14;
-    transform: scale(0.92);
-  }
-  52% {
-    opacity: 0.62;
+    opacity: 0.34;
     transform: scale(1.02);
   }
   100% {
     opacity: 0;
-    transform: scale(1.14);
+    transform: scale(1.08);
   }
 }
 
